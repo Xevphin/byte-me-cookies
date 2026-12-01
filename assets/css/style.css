@@ -1,0 +1,107 @@
+
+/* =================================
+   BYTE ME COOKIES - SHARED THEME
+================================= */
+
+/* 1. Colour Variables */
+:root {
+    --cream: #F5EBD8;
+    --brown: #795548;
+    --dark-brown: #4E342E;
+    --teal: #368F87;
+    --white: #FFFFFF;
+    --text: #3E302B;
+    --border: #D8C9B5;
+}
+
+/* 2. Global Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* 3. Body */
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--cream);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+/* 4. Main Container */
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 0;
+}
+
+/* 5. Headings */
+h1, h2, h3 {
+    color: var(--dark-brown);
+    margin-bottom: 15px;
+}
+
+/* 6. Buttons */
+.btn {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: var(--brown);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background-color: var(--dark-brown);
+}
+
+/* 7. Form */
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+/* 8. Input Focus */
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: 2px solid var(--teal);
+    border-color: var(--teal);
+}
+
+/* 9. Links */
+a {
+    color: var(--teal);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* 10. Card */
+.card {
+    background-color: var(--white);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
