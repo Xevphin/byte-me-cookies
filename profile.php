@@ -2,10 +2,6 @@
 session_start();
 require_once __DIR__ . '/config/db.php';
 
-// Temporary local testing helper ONLY while M4b login isn't wired yet:
-// Remove these 3 lines once login sets $_SESSION['user_id'].
-if (!isset($_SESSION['user_id']) && $_SERVER['SERVER_NAME'] === 'localhost') {
-    $_SESSION['user_id'] = 1;
 }
 
 if (!isset($_SESSION['user_id'])) {
