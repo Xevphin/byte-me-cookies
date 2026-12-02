@@ -102,62 +102,81 @@ $stmt->close();
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Member Profile - Byte Me Cookies</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <main class="profile-container">
-    <h1>Member Profile</h1>
-    <p>Role: <strong><?php echo htmlspecialchars((string) $role, ENT_QUOTES, 'UTF-8'); ?></strong></p>
+  <main class="container">
+    <div class="card">
+      <h1>Member Profile</h1>
+      <div class="profile-meta">
+        <p>Role: <strong><?php echo htmlspecialchars((string) $role, ENT_QUOTES, 'UTF-8'); ?></strong></p>
+      </div>
 
-    <?php if ($successMessage !== ''): ?>
-      <div class="alert-success"><?php echo htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8'); ?></div>
-    <?php endif; ?>
+      <?php if ($successMessage !== ''): ?>
+        <div class="alert alert-success"><?php echo htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8'); ?></div>
+      <?php endif; ?>
 
-    <?php foreach ($errors as $error): ?>
-      <div class="alert-error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></div>
-    <?php endforeach; ?>
+      <?php foreach ($errors as $error): ?>
+        <div class="alert alert-error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></div>
+      <?php endforeach; ?>
 
-    <section>
-      <h2>Edit Profile Details</h2>
-      <form method="POST" action="profile.php">
-        <input type="hidden" name="action" value="update_profile">
+      <section>
+        <h2>Edit Profile Details</h2>
+        <form method="POST" action="profile.php">
+          <input type="hidden" name="action" value="update_profile">
 
-        <label for="full_name">Full Name</label>
-        <input id="full_name" name="full_name" type="text" value="<?php echo htmlspecialchars((string) $fullName, ENT_QUOTES, 'UTF-8'); ?>" required>
+          <div class="form-group">
+            <label for="full_name">Full Name</label>
+            <input id="full_name" name="full_name" type="text" value="<?php echo htmlspecialchars((string) $fullName, ENT_QUOTES, 'UTF-8'); ?>" required>
+          </div>
 
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" value="<?php echo htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8'); ?>" required>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" value="<?php echo htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8'); ?>" required>
+          </div>
 
-        <label for="phone">Phone</label>
-        <input id="phone" name="phone" type="text" value="<?php echo htmlspecialchars((string) $phone, ENT_QUOTES, 'UTF-8'); ?>">
+          <div class="form-group">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="text" value="<?php echo htmlspecialchars((string) $phone, ENT_QUOTES, 'UTF-8'); ?>">
+          </div>
 
-        <label for="delivery_address">Delivery Address</label>
-        <textarea id="delivery_address" name="delivery_address" rows="3"><?php echo htmlspecialchars((string) $deliveryAddress, ENT_QUOTES, 'UTF-8'); ?></textarea>
+          <div class="form-group">
+            <label for="delivery_address">Delivery Address</label>
+            <textarea id="delivery_address" name="delivery_address" rows="3"><?php echo htmlspecialchars((string) $deliveryAddress, ENT_QUOTES, 'UTF-8'); ?></textarea>
+          </div>
 
-        <button type="submit">Save Profile</button>
-      </form>
-    </section>
+          <button type="submit" class="btn">Save Profile</button>
+        </form>
+      </section>
+    </div>
 
-    <hr>
+    <div class="card">
+      <section>
+        <h2>Change Password</h2>
+        <form method="POST" action="profile.php">
+          <input type="hidden" name="action" value="change_password">
 
-    <section>
-      <h2>Change Password</h2>
-      <form method="POST" action="profile.php">
-        <input type="hidden" name="action" value="change_password">
+          <div class="form-group">
+            <label for="current_password">Current Password</label>
+            <input id="current_password" name="current_password" type="password" required>
+          </div>
 
-        <label for="current_password">Current Password</label>
-        <input id="current_password" name="current_password" type="password" required>
+          <div class="form-group">
+            <label for="new_password">New Password (6–8 chars, 1 uppercase, 1 number, 1 special char, no spaces)</label>
+            <input id="new_password" name="new_password" type="password" required>
+          </div>
 
-        <label for="new_password">New Password (6–8 chars, 1 uppercase, 1 number, 1 special char, no spaces)</label>
-        <input id="new_password" name="new_password" type="password" required>
+          <div class="form-group">
+            <label for="confirm_password">Confirm New Password</label>
+            <input id="confirm_password" name="confirm_password" type="password" required>
+          </div>
 
-        <label for="confirm_password">Confirm New Password</label>
-        <input id="confirm_password" name="confirm_password" type="password" required>
-
-        <button type="submit">Update Password</button>
-      </form>
-    </section>
+          <button type="submit" class="btn">Update Password</button>
+        </form>
+      </section>
+    </div>
   </main>
 </body>
 </html>
