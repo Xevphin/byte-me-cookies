@@ -1,4 +1,7 @@
+aza-database-auth
 
+=======
+syifaa-member-profile
 /* =================================
    BYTE ME COOKIES - SHARED THEME
 ================================= */
@@ -12,6 +15,13 @@
     --white: #FFFFFF;
     --text: #3E302B;
     --border: #D8C9B5;
+aza-database-auth
+=======
+    --error-bg: #FDECEA;
+    --error-text: #9B2C2C;
+    --success-bg: #E6F4F1;
+    --success-text: #1F6B64;
+syifaa-member-profile
 }
 
 /* 2. Global Reset */
@@ -54,13 +64,28 @@ h1, h2, h3 {
     cursor: pointer;
     text-decoration: none;
     font-size: 15px;
+aza-database-auth
     transition: 0.3s;
+=======
+    transition: background-color 0.25s ease;
+syifaa-member-profile
 }
 
 .btn:hover {
     background-color: var(--dark-brown);
 }
 
+aza-database-auth
+=======
+.btn-teal {
+    background-color: var(--teal);
+}
+
+.btn-teal:hover {
+    background-color: #29726B;
+}
+
+syifaa-member-profile
 /* 7. Form */
 .form-group {
     margin-bottom: 18px;
@@ -70,6 +95,10 @@ h1, h2, h3 {
     display: block;
     margin-bottom: 7px;
     font-weight: bold;
+aza-database-auth
+=======
+    color: var(--dark-brown);
+syifaa-member-profile
 }
 
 .form-group input,
@@ -79,6 +108,17 @@ h1, h2, h3 {
     border: 1px solid var(--border);
     border-radius: 7px;
     font-size: 15px;
+aza-database-auth
+=======
+    font-family: inherit;
+    background-color: var(--white);
+    color: var(--text);
+}
+
+.form-group textarea {
+    min-height: 90px;
+    resize: vertical;
+syifaa-member-profile
 }
 
 /* 8. Input Focus */
@@ -98,10 +138,50 @@ a:hover {
     text-decoration: underline;
 }
 
+aza-database-auth
 /* 10. Card */
+=======
+/* 10. Card & Profile Sections */
+syifaa-member-profile
 .card {
     background-color: var(--white);
     padding: 25px;
     border-radius: 12px;
+aza-database-auth
     box-shadow: 0 3px 12px rgba(0,0,0,0.08);
 }
+=======
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    margin-bottom: 24px;
+}
+
+.profile-meta {
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-meta p {
+    margin-bottom: 6px;
+}
+
+/* 11. Feedback Alerts */
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-weight: bold;
+}
+
+.alert-error {
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid #F5C2C7;
+}
+
+.alert-success {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid #A7D7D2;
+}
+syifaa-member-profile
