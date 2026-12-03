@@ -1,9 +1,9 @@
-
 /* ==========================================
    BYTE ME COOKIES
    M4 REGISTER & M4b LOGIN
    SHARED AUTHENTICATION DESIGN
 ========================================== */
+
 
 /* 1. COLOUR VARIABLES */
 :root {
@@ -14,11 +14,21 @@
     --dark-brown: #4E342E;
     --teal: #368F87;
     --white: #FFFFFF;
+
+    /* Shared colours */
     --text: #493A32;
     --border: #E2D5C2;
+
+    /* Authentication colours */
     --soft-pink: #F9E2DF;
     --soft-teal: #E0F1ED;
     --soft-green: #DCEBD5;
+
+    /* Member profile colours */
+    --error-bg: #FDECEA;
+    --error-text: #9B2C2C;
+    --success-bg: #E6F4F1;
+    --success-text: #1F6B64;
 }
 
 /* 2. GLOBAL RESET */
@@ -172,7 +182,48 @@
     margin-bottom: 15px;
 }
 
+
+/* FORM LABEL */
 .auth-form label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--text);
+    margin-bottom: 7px;
+}
+
+/* SHARED BUTTONS */
+.btn {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: var(--brown);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background-color: var(--dark-brown);
+}
+
+.btn-teal {
+    background-color: var(--teal);
+}
+
+.btn-teal:hover {
+    background-color: #29726B;
+}
+
+/* GENERAL FORM GROUP */
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
     display: block;
     font-size: 12px;
     font-weight: bold;
@@ -280,7 +331,8 @@
     font-weight: bold;
 }
 
-/* 13. MAIN BUTTON */
+
+/* MAIN AUTH BUTTON */
 .auth-submit {
     display: block;
     width: 100%;
@@ -291,10 +343,25 @@
     color: var(--white);
     font-size: 13px;
     font-weight: bold;
+    font-family: inherit;
     cursor: pointer;
     text-align: center;
     text-decoration: none;
     transition: background 0.2s;
+}
+
+/* PROFILE TEXTAREA */
+.form-group textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    resize: vertical;
 }
 
 .auth-submit:hover {
@@ -443,4 +510,42 @@ a {
     .login-cookie-banner span {
         font-size: 50px;
     }
+}
+
+/* PROFILE CARD */
+.card {
+    background-color: var(--white);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    margin-bottom: 24px;
+}
+.profile-meta {
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-meta p {
+    margin-bottom: 6px;
+}
+
+/* Feedback Alerts */
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-weight: bold;
+}
+
+.alert-error {
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid #F5C2C7;
+}
+
+.alert-success {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid #A7D7D2;
 }
