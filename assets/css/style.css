@@ -672,3 +672,28 @@ a {
         padding: 20px;
     }
 }
+
+/* LOGOUT TEXT LINK */
+
+.profile-logout {
+    text-align: center;
+    margin: 12px 0 0;
+    padding-bottom: 5px;
+}
+
+.logout-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    color: var(--burgundy);
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.logout-link:hover {
+    color: var(--burgundy-dark);
+}

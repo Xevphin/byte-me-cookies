@@ -167,9 +167,21 @@ $stmt->close();
             <input id="confirm_password" name="confirm_password" type="password" required>
           </div>
 
-          <button type="submit" class="btn">Update Password</button>
+                  <button type="submit" class="btn">
+              Update Password
+          </button>
         </form>
       </section>
+
+      <!-- LOGOUT INSIDE SAME CARD -->
+      <div class="profile-logout">
+          <form method="POST" action="auth/logout.php">
+              <button type="submit" class="logout-link">
+                  ↪ Log out
+              </button>
+          </form>
+      </div>
+
     </div>
   </main>
 </body>
