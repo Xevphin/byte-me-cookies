@@ -27,28 +27,50 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $confirm_password = $_POST["confirm_password"] ?? "";
 
     // 1. Validate required fields
-    if ($full_name === "" || $email === "" || $password === "") {
+    if (
+        $full_name === "" ||
+        $email === "" ||
+        $password === "" ||
+        $confirm_password === ""
+    ) {
         $errors[] = "Please fill in all required fields.";
     }
 
     // 2. Validate email
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if ($email !== "" && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Please enter a valid email address.";
     }
 
     // 3. Validate password
-    $password_pattern = '/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])[^\s]{6,8}$/';
+    // Minimum 8 characters, at least one letter and one number.
+    // No spaces allowed.
+
+    $password_pattern = '/^(?=.*[A-Za-z])(?=.*\d)\S{8,}$/';
 
     if (!preg_match($password_pattern, $password)) {
-        $errors[] = "Password must be 6-8 characters and contain at least 1 uppercase letter, 1 number and 1 special character. No spaces allowed.";
+
+        $errors[] = "Password must be at least 8 characters and contain at least one letter and one number. No spaces allowed.";
+
     }
 
     // 4. Confirm password
     if ($password !== $confirm_password) {
+
         $errors[] = "Passwords do not match.";
+
     }
 
-    // 5. Check duplicate email
+    // 5. Validate Privacy Notice
+    if (
+        !isset($_POST["privacy_notice"]) ||
+        $_POST["privacy_notice"] !== "1"
+    ) {
+
+        $errors[] = "Please agree to the Privacy Notice.";
+
+    }
+
+    // 6. Check duplicate email
     if (empty($errors)) {
 
         $check = $conn->prepare(
@@ -61,13 +83,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $result = $check->get_result();
 
         if ($result->num_rows > 0) {
+
             $errors[] = "This email is already registered.";
+
         }
 
         $check->close();
     }
 
-    // 6. Save user into database
+    // 7. Save user into database
     if (empty($errors)) {
 
         // Hash password before saving
@@ -102,7 +126,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $delivery_address = "";
 
         } else {
+
             $errors[] = "Registration failed. Please try again.";
+
         }
 
         $stmt->close();
@@ -120,54 +146,124 @@ function e($value) {
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Register - Byte Me Cookies</title>
 
     <link rel="stylesheet" href="../assets/css/style.css">
+
 </head>
 
-<body>
+<body class="auth-page">
 
-<div class="container">
+<div class="auth-wrapper">
 
-    <div class="card" style="max-width: 500px; margin: 40px auto;">
+    <!-- HEADER -->
+    <header class="auth-header">
 
-        <h1>Join Byte Me Cookies</h1>
+        <div class="menu-icon">☰</div>
 
-        <p>Create your account below.</p>
+        <div class="brand">
 
-        <!-- Success Message -->
+            <img
+                src="../assets/images/byte-me-cookies-logo.png"
+                alt="Byte Me Cookies Logo"
+                class="brand-logo"
+            >
+
+             <div>
+                 <div class="brand-name">Byte Me Cookies</div>
+                 <div class="brand-tagline">Decode your cravings!</div>
+             </div>
+
+        </div>
+
+    </header>
+
+    <main class="auth-content">
+
+        <!-- INFORMATION MESSAGE -->
+        <div class="auth-alert info">
+
+            <span>ⓘ</span>
+
+            <span>
+                Please log in or register to add cookies to your cart.
+            </span>
+
+        </div>
+
+        <!-- LOGIN / REGISTER TABS -->
+        <div class="auth-tabs">
+
+            <a href="login.php" class="auth-tab">
+                Log in
+            </a>
+
+            <a href="register.php" class="auth-tab active">
+                Register
+            </a>
+
+        </div>
+
+        <!-- REGISTER TITLE -->
+        <h1 class="auth-title">
+            Create your account
+        </h1>
+
+        <p class="auth-description">
+            Create your Byte Me Cookies account below.
+        </p>
+
+        <!-- SUCCESS MESSAGE -->
         <?php if ($success): ?>
 
-            <p style="color: green;">
+            <div class="auth-alert success">
                 <?= e($success); ?>
-            </p>
+            </div>
 
-            <a href="login.php" class="btn">Go to Login</a>
+            <a href="login.php"
+               class="auth-submit"
+               style="display:block;text-align:center;text-decoration:none;">
+
+                Go to Login
+
+            </a>
 
         <?php endif; ?>
 
-        <!-- Error Messages -->
+        <!-- ERROR MESSAGES -->
         <?php if (!empty($errors)): ?>
 
-            <div style="color: red; margin-bottom: 15px;">
+            <div class="auth-alert error">
 
-                <?php foreach ($errors as $error): ?>
-                    <p><?= e($error); ?></p>
-                <?php endforeach; ?>
+                <div>
+
+                    <?php foreach ($errors as $error): ?>
+
+                        <p><?= e($error); ?></p>
+
+                    <?php endforeach; ?>
+
+                </div>
 
             </div>
 
         <?php endif; ?>
 
+        <!-- REGISTRATION FORM -->
         <?php if (!$success): ?>
 
-        <form method="POST" action="">
+        <form method="POST" action="" class="auth-form">
 
+            <!-- FULL NAME -->
             <div class="form-group">
-                <label>Full Name *</label>
+
+                <label>
+                    Full Name <span class="required">*</span>
+                </label>
 
                 <input
                     type="text"
@@ -175,12 +271,18 @@ function e($value) {
                     value="<?= e($full_name); ?>"
                     maxlength="100"
                     autocomplete="name"
+                    placeholder="Enter your full name"
                     required
                 >
+
             </div>
 
+            <!-- EMAIL -->
             <div class="form-group">
-                <label>Email Address *</label>
+
+                <label>
+                    Email <span class="required">*</span>
+                </label>
 
                 <input
                     type="email"
@@ -188,65 +290,141 @@ function e($value) {
                     value="<?= e($email); ?>"
                     maxlength="150"
                     autocomplete="email"
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label>Phone Number</label>
-
-                <input
-                    type="tel"
-                    name="phone"
-                    value="<?= e($phone); ?>"
-                    maxlength="20"
-                    autocomplete="tel"
-                >
-            </div>
-
-            <div class="form-group">
-                <label>Delivery Address</label>
-
-                <textarea
-                    name="delivery_address"
-                    rows="3"
-                    autocomplete="street-address"
-                ><?= e($delivery_address); ?></textarea>
-            </div>
-
-            <div class="form-group">
-                <label>Password *</label>
-
-                <input
-                    type="password"
-                    name="password"
-                    minlength="6"
-                    maxlength="8"
-                    autocomplete="new-password"
+                    placeholder="Enter your email"
                     required
                 >
 
-                <small>
-                    6-8 characters, 1 uppercase,
-                    1 number and 1 special character.
-                    No spaces.
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-group">
+
+                <label>
+                    Password <span class="required">*</span>
+                </label>
+
+                <div class="password-wrap">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Enter password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        onclick="togglePassword('password', this)"
+                        aria-label="Show password"
+                        title="Show password"
+                    >
+
+                        <svg viewBox="0 0 24 24"
+                             width="20"
+                             height="20"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+
+                            <circle cx="12" cy="12" r="3"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <small class="password-hint">
+                    Password needs at least 8 characters with a letter
+                    and a number. No spaces allowed.
                 </small>
+
             </div>
 
+            <!-- CONFIRM PASSWORD -->
             <div class="form-group">
-                <label>Confirm Password *</label>
+
+                <label>
+                    Confirm Password <span class="required">*</span>
+                </label>
+
+                <div class="password-wrap">
+
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Re-enter password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        onclick="togglePassword('confirm_password', this)"
+                        aria-label="Show password"
+                        title="Show password"
+                    >
+
+                        <svg viewBox="0 0 24 24"
+                             width="20"
+                             height="20"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+
+                            <circle cx="12" cy="12" r="3"/>
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- PRIVACY NOTICE -->
+            <div class="privacy-row">
 
                 <input
-                    type="password"
-                    name="confirm_password"
-                    minlength="6"
-                    maxlength="8"
-                    autocomplete="new-password"
+                    type="checkbox"
+                    id="privacy_notice"
+                    name="privacy_notice"
+                    value="1"
                     required
                 >
+
+                <label for="privacy_notice">
+
+                    I agree to the
+
+                    <a href="#" onclick="return false;">
+                        Privacy Notice
+                    </a>.
+
+                    My data is used only to process my orders
+                    (PDPA 2010).
+
+                </label>
+
             </div>
 
-            <button type="submit" class="btn">
+            <!-- SUBMIT BUTTON -->
+            <button type="submit" class="auth-submit">
                 Create Account
             </button>
 
@@ -254,14 +432,94 @@ function e($value) {
 
         <?php endif; ?>
 
-        <p style="margin-top: 20px;">
-            Already have an account?
-            <a href="login.php">Login here</a>
-        </p>
+        <!-- BOTTOM LINK -->
+        <div class="auth-bottom-link">
 
-    </div>
+            Already a member?
+
+            <a href="login.php">Log in</a>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="auth-footer">
+
+        <strong>BYTE ME COOKIES</strong>
+
+        <small>
+            Baked fresh at UNIMAS · Group 10, 2026
+        </small>
+
+    </footer>
 
 </div>
+
+<!-- PASSWORD VISIBILITY -->
+<script>
+
+function togglePassword(fieldId, button) {
+
+    const field = document.getElementById(fieldId);
+
+    if (field.type === "password") {
+
+        field.type = "text";
+
+        button.setAttribute("aria-label", "Hide password");
+        button.setAttribute("title", "Hide password");
+
+        button.innerHTML = `
+            <svg viewBox="0 0 24 24"
+                 width="20"
+                 height="20"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M3 3l18 18"/>
+
+                <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+
+                <path d="M9.9 5.2A11 11 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3.2 3.9"/>
+
+                <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.3 0 2.5-.3 3.5-.8"/>
+
+            </svg>
+        `;
+
+    } else {
+
+        field.type = "password";
+
+        button.setAttribute("aria-label", "Show password");
+        button.setAttribute("title", "Show password");
+
+        button.innerHTML = `
+            <svg viewBox="0 0 24 24"
+                 width="20"
+                 height="20"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+
+                <circle cx="12" cy="12" r="3"/>
+
+            </svg>
+        `;
+
+    }
+
+}
+
+</script>
 
 </body>
 </html>

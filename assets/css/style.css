@@ -1,107 +1,446 @@
 
-/* =================================
-   BYTE ME COOKIES - SHARED THEME
-================================= */
+/* ==========================================
+   BYTE ME COOKIES
+   M4 REGISTER & M4b LOGIN
+   SHARED AUTHENTICATION DESIGN
+========================================== */
 
-/* 1. Colour Variables */
+/* 1. COLOUR VARIABLES */
 :root {
-    --cream: #F5EBD8;
+    --cream: #F8F0E2;
+    --burgundy: #7D293F;
+    --burgundy-dark: #652033;
     --brown: #795548;
     --dark-brown: #4E342E;
     --teal: #368F87;
     --white: #FFFFFF;
-    --text: #3E302B;
-    --border: #D8C9B5;
+    --text: #493A32;
+    --border: #E2D5C2;
+    --soft-pink: #F9E2DF;
+    --soft-teal: #E0F1ED;
+    --soft-green: #DCEBD5;
 }
 
-/* 2. Global Reset */
+/* 2. GLOBAL RESET */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/* 3. Body */
-body {
+/* 3. AUTHENTICATION PAGE */
+.auth-page {
+    min-height: 100vh;
+    background: var(--cream);
     font-family: Arial, sans-serif;
-    background-color: var(--cream);
     color: var(--text);
+    padding: 20px 16px 0;
     line-height: 1.6;
 }
 
-/* 4. Main Container */
-.container {
-    width: 90%;
-    max-width: 1100px;
+/* 4. MAIN AUTH WRAPPER */
+.auth-wrapper {
+    width: 100%;
+    max-width: 430px;
     margin: 0 auto;
-    padding: 30px 0;
+    background: #FFF9EF;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(75, 45, 35, 0.10);
 }
 
-/* 5. Headings */
-h1, h2, h3 {
-    color: var(--dark-brown);
+/* 5. HEADER */
+.auth-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 18px 12px;
+}
+
+.menu-icon {
+    font-size: 25px;
+    color: var(--burgundy);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.brand-logo {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.brand-name {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--burgundy);
+}
+
+.brand-tagline {
+    font-family: Georgia, serif;
+    font-size: 9px;
+    font-style: italic;
+    color: var(--brown);
+}
+
+/* 6. MAIN CONTENT */
+.auth-content {
+    padding: 12px 18px 24px;
+}
+
+.auth-title {
+    font-family: Georgia, serif;
+    color: var(--burgundy);
+    font-size: 25px;
+    margin: 18px 0;
+    line-height: 1.3;
+}
+
+.auth-description {
+    color: #85756B;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+/* 7. INFORMATION / ERROR / SUCCESS */
+.auth-alert {
+    padding: 13px;
+    border-radius: 13px;
+    margin: 12px 0;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.auth-alert.info {
+    background: var(--soft-teal);
+    color: #397E77;
+}
+
+.auth-alert.error {
+    background: var(--soft-pink);
+    color: #A33F38;
+}
+
+.auth-alert.success {
+    background: var(--soft-green);
+    color: #397449;
+}
+
+/* 8. LOGIN / REGISTER TABS */
+.auth-tabs {
+    display: flex;
+    background: #F0DFC5;
+    border-radius: 30px;
+    padding: 4px;
+    margin: 14px 0;
+}
+
+.auth-tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    border-radius: 25px;
+    color: #766354;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.auth-tab:hover {
+    text-decoration: none;
+}
+
+.auth-tab.active {
+    background: var(--burgundy);
+    color: var(--white);
+}
+
+/* 9. FORM */
+.auth-form .form-group {
     margin-bottom: 15px;
 }
 
-/* 6. Buttons */
-.btn {
-    display: inline-block;
-    padding: 12px 24px;
-    background-color: var(--brown);
-    color: var(--white);
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    text-decoration: none;
-    font-size: 15px;
-    transition: 0.3s;
-}
-
-.btn:hover {
-    background-color: var(--dark-brown);
-}
-
-/* 7. Form */
-.form-group {
-    margin-bottom: 18px;
-}
-
-.form-group label {
+.auth-form label {
     display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--text);
     margin-bottom: 7px;
+}
+
+.auth-form input,
+.auth-form textarea {
+    width: 100%;
+    padding: 12px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    color: var(--text);
+    box-sizing: border-box;
+}
+
+.auth-form input:focus,
+.auth-form textarea:focus {
+    outline: none;
+    border: 1.5px solid var(--teal);
+    box-shadow: 0 0 0 2px rgba(54,143,135,0.12);
+}
+
+.auth-form input::placeholder,
+.auth-form textarea::placeholder {
+    color: #B7ADA2;
+}
+
+.required {
+    color: var(--burgundy);
+}
+
+/* 10. PASSWORD HINT */
+.password-hint {
+    display: block;
+    color: #A33F38;
+    font-size: 10px;
+    line-height: 1.4;
+    margin-top: 5px;
+}
+
+/* 11. PASSWORD VISIBILITY */
+.password-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrap input {
+    padding-right: 45px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #81756C;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: var(--burgundy);
+}
+
+/* 12. PRIVACY NOTICE */
+.privacy-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 14px 0;
+    font-size: 10px;
+    line-height: 1.4;
+    color: #81756C;
+}
+
+.privacy-row input {
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    accent-color: var(--burgundy);
+    flex-shrink: 0;
+}
+
+.privacy-row label {
+    font-size: 10px;
+    font-weight: normal;
+    margin: 0;
+}
+
+.privacy-row a {
+    color: var(--teal);
     font-weight: bold;
 }
 
-.form-group input,
-.form-group textarea {
+/* 13. MAIN BUTTON */
+.auth-submit {
+    display: block;
     width: 100%;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    font-size: 15px;
+    padding: 13px;
+    border: none;
+    border-radius: 30px;
+    background: var(--burgundy);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.2s;
 }
 
-/* 8. Input Focus */
-.form-group input:focus,
-.form-group textarea:focus {
-    outline: 2px solid var(--teal);
-    border-color: var(--teal);
+.auth-submit:hover {
+    background: var(--burgundy-dark);
 }
 
-/* 9. Links */
-a {
+/* 14. BOTTOM LINKS */
+.auth-bottom-link {
+    text-align: center;
+    font-size: 11px;
+    color: #85756B;
+    margin-top: 16px;
+}
+
+.auth-bottom-link a,
+.forgot-password {
     color: var(--teal);
+    font-weight: bold;
     text-decoration: none;
 }
 
-a:hover {
+.auth-bottom-link a:hover,
+.forgot-password:hover {
     text-decoration: underline;
 }
 
-/* 10. Card */
-.card {
-    background-color: var(--white);
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+/* 15. COOKIE ILLUSTRATION */
+.cookie-banner {
+    background: var(--soft-green);
+    border-radius: 18px;
+    min-height: 120px;
+    margin: 12px 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 10px;
+}
+
+.cookie-banner-image {
+    width: 100%;
+    max-width: 320px;
+    max-height: 110px;
+    object-fit: contain;
+    display: block;
+}
+
+.cookie-banner span,
+.login-cookie-banner span {
+    font-size: 65px;
+    line-height: 1;
+}
+
+/* 16. FOOTER */
+.auth-footer {
+    background: var(--burgundy);
+    color: var(--white);
+    text-align: center;
+    padding: 30px 12px 20px;
+    position: relative;
+    margin-top: 12px;
+}
+
+.auth-footer::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -15px;
+    height: 18px;
+    background:
+        radial-gradient(
+            circle at 10px 15px,
+            var(--burgundy) 14px,
+            transparent 15px
+        ) repeat-x;
+    background-size: 20px 20px;
+}
+
+.auth-footer strong {
+    display: block;
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.auth-footer small {
+    font-size: 9px;
+    opacity: 0.8;
+}
+
+/* 17. LINKS */
+a {
+    color: var(--teal);
+}
+
+/* 18. TABLET AND DESKTOP */
+@media (min-width: 768px) {
+    .auth-page {
+        padding-top: 40px;
+    }
+
+    .auth-wrapper {
+        margin-bottom: 40px;
+    }
+
+    .auth-content {
+        padding: 20px 24px 28px;
+    }
+}
+
+/* 19. SMALL MOBILE */
+@media (max-width: 380px) {
+    .auth-page {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .auth-wrapper {
+        border-radius: 22px;
+    }
+
+    .auth-header {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .auth-title {
+        font-size: 22px;
+    }
+
+    .auth-content {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .brand-name {
+        font-size: 15px;
+    }
+
+    .brand-logo {
+        width: 40px;
+        height: 40px;
+    }
+
+    .cookie-banner span,
+    .login-cookie-banner span {
+        font-size: 50px;
+    }
 }
