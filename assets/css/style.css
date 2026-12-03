@@ -549,3 +549,126 @@ a {
     color: var(--success-text);
     border: 1px solid #A7D7D2;
 }
+
+/* ==========================================
+   BYTE ME COOKIES - MEMBER PROFILE
+========================================== */
+
+.profile-page {
+    min-height: 100vh;
+    background: var(--cream);
+    font-family: Arial, sans-serif;
+    color: var(--text);
+    padding: 30px 16px;
+    line-height: 1.6;
+}
+
+.profile-page .container {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+.profile-page .card {
+    background: #FFF9EF;
+    padding: 28px;
+    border-radius: 22px;
+    box-shadow: 0 4px 18px rgba(75, 45, 35, 0.10);
+    margin-bottom: 24px;
+}
+
+.profile-page h1,
+.profile-page h2 {
+    font-family: Georgia, serif;
+    color: var(--burgundy);
+    margin-bottom: 18px;
+}
+
+.profile-page h1 {
+    font-size: 27px;
+}
+
+.profile-page h2 {
+    font-size: 21px;
+}
+
+.profile-page .profile-meta {
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-page .form-group {
+    margin-bottom: 18px;
+}
+
+.profile-page .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.profile-page .form-group input,
+.profile-page .form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: white;
+    font-size: 14px;
+    color: var(--text);
+    box-sizing: border-box;
+}
+
+.profile-page .form-group input:focus,
+.profile-page .form-group textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 2px rgba(54,143,135,0.12);
+}
+
+.profile-page .btn {
+    display: inline-block;
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 30px;
+    background: var(--burgundy);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.profile-page .btn:hover {
+    background: var(--burgundy-dark);
+}
+
+.profile-page .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+.profile-page .alert-error {
+    background: var(--soft-pink);
+    color: #A33F38;
+}
+
+.profile-page .alert-success {
+    background: var(--soft-green);
+    color: #397449;
+}
+
+@media (max-width: 480px) {
+    .profile-page {
+        padding: 16px 10px;
+    }
+
+    .profile-page .card {
+        padding: 20px;
+    }
+}

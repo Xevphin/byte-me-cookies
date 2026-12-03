@@ -54,8 +54,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["full_name"] = $user["full_name"];
                 $_SESSION["email"] = $user["email"];
 
-                $success = "Login successful! Welcome, " .
-                           $user["full_name"] . ".";
+              header("Location: ../profile.php");
+              exit;
 
             } else {
 

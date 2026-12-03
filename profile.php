@@ -100,7 +100,7 @@ $stmt->close();
   <title>Member Profile - Byte Me Cookies</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body class="profile-page">
   <main class="container">
     <div class="card">
       <h1>Member Profile</h1>
