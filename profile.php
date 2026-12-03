@@ -20,7 +20,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
     if ($action === 'update_profile') {
-        $username = trim($_POST['username'] ?? '');
         $fullName = trim($_POST['full_name'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $phone = trim($_POST['phone'] ?? '');
@@ -34,14 +33,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($errors)) {
             $stmt = $conn->prepare(
-                'UPDATE `users` SET `username` = ?, `full_name` = ?, `email` = ?, `phone` = ?, `delivery_address` = ? WHERE `id` = ?'
+                'UPDATE `users` SET `full_name` = ?, `email` = ?, `phone` = ?, `delivery_address` = ? WHERE `id` = ?'
             );
             if ($stmt) {
-                $stmt->bind_param('sssssi', $username, $fullName, $email, $phone, $deliveryAddress, $userId);
+                $stmt->bind_param('ssssi', $fullName, $email, $phone, $deliveryAddress, $userId);
                 if ($stmt->execute()) {
                     $successMessage = 'Profile updated successfully.';
                 } else {
-                    $errors[] = 'Unable to update profile. That email or username may already be in use.';
+                    $errors[] = 'Unable to update profile. That email may already be in use.';
                 }
                 $stmt->close();
             } else {
@@ -87,7 +86,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$username = '';
 $fullName = '';
 $email = '';
 $phone = '';
@@ -95,12 +93,12 @@ $deliveryAddress = '';
 $role = 'member';
 
 $stmt = $conn->prepare(
-    'SELECT `username`, `full_name`, `email`, `phone`, `delivery_address`, `role` FROM `users` WHERE `id` = ? LIMIT 1'
+    'SELECT `full_name`, `email`, `phone`, `delivery_address`, `role` FROM `users` WHERE `id` = ? LIMIT 1'
 );
 if ($stmt) {
     $stmt->bind_param('i', $userId);
     $stmt->execute();
-    $stmt->bind_result($username, $fullName, $email, $phone, $deliveryAddress, $role);
+    $stmt->bind_result($fullName, $email, $phone, $deliveryAddress, $role);
     $stmt->fetch();
     $stmt->close();
 }
@@ -179,12 +177,7 @@ $initials = strtoupper(
         <div class="profile-avatar"><?php echo htmlspecialchars($initials, ENT_QUOTES, 'UTF-8'); ?></div>
         <div class="profile-hero-info">
           <h1><?php echo htmlspecialchars((string) $fullName !== '' ? (string) $fullName : 'Member', ENT_QUOTES, 'UTF-8'); ?></h1>
-          <p>
-            <?php if (trim((string) $username) !== ''): ?>
-              @<?php echo htmlspecialchars((string) $username, ENT_QUOTES, 'UTF-8'); ?> &middot;
-            <?php endif; ?>
-            <?php echo htmlspecialchars(ucfirst((string) $role), ENT_QUOTES, 'UTF-8'); ?> Member
-          </p>
+          <p><?php echo htmlspecialchars(ucfirst((string) $role), ENT_QUOTES, 'UTF-8'); ?> Member</p>
         </div>
       </section>
 
@@ -209,17 +202,6 @@ $initials = strtoupper(
 
         <form method="POST" action="profile.php" class="profile-form">
           <input type="hidden" name="action" value="update_profile">
-
-          <div class="form-group">
-            <label for="username">Username</label>
-            <input
-              id="username"
-              name="username"
-              type="text"
-              class="input-control"
-              value="<?php echo htmlspecialchars((string) $username, ENT_QUOTES, 'UTF-8'); ?>"
-            >
-          </div>
 
           <div class="form-group">
             <label for="email">Email <span class="req-star">*</span></label>
