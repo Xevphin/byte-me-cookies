@@ -6,6 +6,6 @@
 
   <!-- anime.js v3.2.2 (allowed animation library, MIT licence, stored locally) -->
   <script src="assets/vendor/anime.min.js" defer></script>
-  <script src="assets/js/storefront.js" defer></script>
+  <script src="assets/js/storefront.js?v=<?= filemtime(__DIR__ . "/../assets/js/storefront.js") ?>" defer></script>
 </body>
 </html>

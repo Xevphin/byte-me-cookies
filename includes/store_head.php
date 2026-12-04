@@ -15,7 +15,7 @@ $pageTitle = $pageTitle ?? 'Byte Me Cookies';
   <link rel="icon" href="assets/images/byte-me-cookies-logo.png">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/storefront.css">
+  <link rel="stylesheet" href="assets/css/storefront.css?v=<?= filemtime(__DIR__ . "/../assets/css/storefront.css") ?>">
 </head>
 <body class="app-body store">
   <a class="skip-link" href="#main">Skip to content</a>
