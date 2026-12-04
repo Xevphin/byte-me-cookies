@@ -117,6 +117,12 @@ $initials = strtoupper(
   <title>Member Profile - Byte Me Cookies</title>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
+<body class="profile-page">
+  <main class="container">
+    <div class="card">
+      <h1>Member Profile</h1>
+      <div class="profile-meta">
+        <p>Role: <strong><?php echo htmlspecialchars((string) $role, ENT_QUOTES, 'UTF-8'); ?></strong></p>
 <body class="app-body">
   <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
@@ -292,6 +298,23 @@ $initials = strtoupper(
             >
           </div>
 
+                  <button type="submit" class="btn">
+              Update Password
+          </button>
+        </form>
+      </section>
+
+      <!-- LOGOUT INSIDE SAME CARD -->
+      <div class="profile-logout">
+          <form method="POST" action="auth/logout.php">
+              <button type="submit" class="logout-link">
+                  ↪ Log out
+              </button>
+          </form>
+      </div>
+
+    </div>
+  </main>
           <button type="submit" class="btn btn-outline">Update Password</button>
         </form>
       </section>
