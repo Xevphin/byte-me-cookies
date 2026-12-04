@@ -35,14 +35,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $conn->prepare(
                 'UPDATE `users` SET `full_name` = ?, `email` = ?, `phone` = ?, `delivery_address` = ? WHERE `id` = ?'
             );
-            $stmt->bind_param('ssssi', $fullName, $email, $phone, $deliveryAddress, $userId);
-
-            if ($stmt->execute()) {
-                $successMessage = 'Profile updated successfully.';
+            if ($stmt) {
+                $stmt->bind_param('ssssi', $fullName, $email, $phone, $deliveryAddress, $userId);
+                if ($stmt->execute()) {
+                    $successMessage = 'Profile updated successfully.';
+                } else {
+                    $errors[] = 'Unable to update profile. That email may already be in use.';
+                }
+                $stmt->close();
             } else {
-                $errors[] = 'Unable to update profile. That email may already be in use.';
+                $errors[] = 'Unable to prepare profile update query.';
             }
-            $stmt->close();
         }
     } elseif ($action === 'change_password') {
         $currentPassword = $_POST['current_password'] ?? '';
@@ -83,14 +86,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$fullName = '';
+$email = '';
+$phone = '';
+$deliveryAddress = '';
+$role = 'member';
+
 $stmt = $conn->prepare(
     'SELECT `full_name`, `email`, `phone`, `delivery_address`, `role` FROM `users` WHERE `id` = ? LIMIT 1'
 );
-$stmt->bind_param('i', $userId);
-$stmt->execute();
-$stmt->bind_result($fullName, $email, $phone, $deliveryAddress, $role);
-$stmt->fetch();
-$stmt->close();
+if ($stmt) {
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $stmt->bind_result($fullName, $email, $phone, $deliveryAddress, $role);
+    $stmt->fetch();
+    $stmt->close();
+}
+
+$initialsSource = trim((string) $fullName) !== '' ? trim((string) $fullName) : 'BM';
+$nameParts = preg_split('/\s+/', $initialsSource);
+$initials = strtoupper(
+    substr($nameParts[0] ?? 'B', 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : substr($nameParts[0] ?? 'M', 1, 1))
+);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -106,6 +123,76 @@ $stmt->close();
       <h1>Member Profile</h1>
       <div class="profile-meta">
         <p>Role: <strong><?php echo htmlspecialchars((string) $role, ENT_QUOTES, 'UTF-8'); ?></strong></p>
+<body class="app-body">
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <aside id="sidebar-drawer" class="sidebar-drawer" aria-label="Sidebar Navigation" hidden>
+    <div class="sidebar-header">
+      <div>
+        <h2 class="sidebar-brand">Byte Me Cookies</h2>
+        <p class="sidebar-tagline">Dough your cravings!</p>
+      </div>
+      <button type="button" id="close-sidebar-btn" class="sidebar-close-btn" aria-label="Close navigation">&times;</button>
+    </div>
+
+    <p class="sidebar-section-label">EXPLORE</p>
+    <nav class="sidebar-nav">
+      <a href="index.php" class="sidebar-link">Home <span>&rsaquo;</span></a>
+      <a href="menu.php" class="sidebar-link">Shop cookies <span>&rsaquo;</span></a>
+      <a href="promotions.php" class="sidebar-link">Promotions <span>&rsaquo;</span></a>
+      <a href="baking-schedule.php" class="sidebar-link">Baking schedule <span>&rsaquo;</span></a>
+      <a href="profile.php" class="sidebar-link is-active">Profile <span>&rsaquo;</span></a>
+    </nav>
+
+    <div class="sidebar-promo-card">
+      <h3>Fresh from the oven</h3>
+      <p>Check the next baking session before placing your order.</p>
+      <a href="baking-schedule.php" class="sidebar-promo-link">View baking session &rarr;</a>
+    </div>
+
+    <div class="sidebar-footer-note">
+      <strong>Baked fresh at UNIMAS</strong>
+      <span>Byte-sized joy, baked for you.</span>
+    </div>
+  </aside>
+
+  <div class="phone-shell">
+    <header class="topbar">
+      <button type="button" id="open-sidebar-btn" class="icon-btn" aria-label="Open navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <a href="index.php" class="brand-lockup">
+        <img src="assets/images/logo.png" alt="Byte Me Cookies" class="brand-logo" onerror="this.style.display='none'">
+        <div>
+          <div class="brand-title">Byte Me Cookies</div>
+          <div class="brand-subtitle">Decode your cravings!</div>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="cart.php" class="icon-link" aria-label="Cart">&#128717;</a>
+        <a href="profile.php" class="icon-link" aria-label="Member Profile">&#128100;</a>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <section class="profile-hero">
+        <div class="profile-avatar"><?php echo htmlspecialchars($initials, ENT_QUOTES, 'UTF-8'); ?></div>
+        <div class="profile-hero-info">
+          <h1><?php echo htmlspecialchars((string) $fullName !== '' ? (string) $fullName : 'Member', ENT_QUOTES, 'UTF-8'); ?></h1>
+          <p><?php echo htmlspecialchars(ucfirst((string) $role), ENT_QUOTES, 'UTF-8'); ?> Member</p>
+        </div>
+      </section>
+
+      <div class="status-banner">
+        <span class="status-icon">&#128293;</span>
+        <div class="status-copy">
+          <strong>Account ready &middot; <?php echo htmlspecialchars(ucfirst((string) $role), ENT_QUOTES, 'UTF-8'); ?></strong>
+          <a href="orders.php">View order history &rarr;</a>
+        </div>
       </div>
 
       <?php if ($successMessage !== ''): ?>
@@ -116,55 +203,99 @@ $stmt->close();
         <div class="alert alert-error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></div>
       <?php endforeach; ?>
 
-      <section>
-        <h2>Edit Profile Details</h2>
-        <form method="POST" action="profile.php">
+      <section class="form-section">
+        <h2 class="section-heading">Personal details</h2>
+
+        <form method="POST" action="profile.php" class="profile-form">
           <input type="hidden" name="action" value="update_profile">
 
           <div class="form-group">
-            <label for="full_name">Full Name</label>
-            <input id="full_name" name="full_name" type="text" value="<?php echo htmlspecialchars((string) $fullName, ENT_QUOTES, 'UTF-8'); ?>" required>
+            <label for="email">Email <span class="req-star">*</span></label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              class="input-control"
+              value="<?php echo htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8'); ?>"
+              required
+            >
           </div>
 
           <div class="form-group">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" value="<?php echo htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8'); ?>" required>
+            <label for="full_name">Full name <span class="req-star">*</span></label>
+            <input
+              id="full_name"
+              name="full_name"
+              type="text"
+              class="input-control"
+              value="<?php echo htmlspecialchars((string) $fullName, ENT_QUOTES, 'UTF-8'); ?>"
+              required
+            >
           </div>
 
           <div class="form-group">
-            <label for="phone">Phone</label>
-            <input id="phone" name="phone" type="text" value="<?php echo htmlspecialchars((string) $phone, ENT_QUOTES, 'UTF-8'); ?>">
+            <label for="phone">Phone number <span class="req-star">*</span></label>
+            <input
+              id="phone"
+              name="phone"
+              type="text"
+              class="input-control"
+              value="<?php echo htmlspecialchars((string) $phone, ENT_QUOTES, 'UTF-8'); ?>"
+            >
           </div>
 
           <div class="form-group">
-            <label for="delivery_address">Delivery Address</label>
-            <textarea id="delivery_address" name="delivery_address" rows="3"><?php echo htmlspecialchars((string) $deliveryAddress, ENT_QUOTES, 'UTF-8'); ?></textarea>
+            <label for="delivery_address">Default delivery location</label>
+            <textarea
+              id="delivery_address"
+              name="delivery_address"
+              rows="3"
+              class="input-control textarea-control"
+            ><?php echo htmlspecialchars((string) $deliveryAddress, ENT_QUOTES, 'UTF-8'); ?></textarea>
           </div>
 
-          <button type="submit" class="btn">Save Profile</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
         </form>
       </section>
-    </div>
 
-    <div class="card">
-      <section>
-        <h2>Change Password</h2>
-        <form method="POST" action="profile.php">
+      <section class="form-section">
+        <h2 class="section-heading">Change password</h2>
+
+        <form method="POST" action="profile.php" class="profile-form">
           <input type="hidden" name="action" value="change_password">
 
           <div class="form-group">
-            <label for="current_password">Current Password</label>
-            <input id="current_password" name="current_password" type="password" required>
+            <label for="current_password">Current password <span class="req-star">*</span></label>
+            <input
+              id="current_password"
+              name="current_password"
+              type="password"
+              class="input-control"
+              required
+            >
           </div>
 
           <div class="form-group">
-            <label for="new_password">New Password (6–8 chars, 1 uppercase, 1 number, 1 special char, no spaces)</label>
-            <input id="new_password" name="new_password" type="password" required>
+            <label for="new_password">New password <span class="req-star">*</span></label>
+            <input
+              id="new_password"
+              name="new_password"
+              type="password"
+              class="input-control"
+              placeholder="6–8 chars, 1 uppercase, 1 number, 1 special char, no spaces"
+              required
+            >
           </div>
 
           <div class="form-group">
-            <label for="confirm_password">Confirm New Password</label>
-            <input id="confirm_password" name="confirm_password" type="password" required>
+            <label for="confirm_password">Confirm new password <span class="req-star">*</span></label>
+            <input
+              id="confirm_password"
+              name="confirm_password"
+              type="password"
+              class="input-control"
+              required
+            >
           </div>
 
                   <button type="submit" class="btn">
@@ -184,5 +315,48 @@ $stmt->close();
 
     </div>
   </main>
+          <button type="submit" class="btn btn-outline">Update Password</button>
+        </form>
+      </section>
+
+      <div class="logout-row">
+        <a href="auth/logout.php" class="logout-link">&#8618; Log out</a>
+      </div>
+    </main>
+
+    <footer class="scallop-footer">
+      <div class="footer-title">BYTE ME COOKIES</div>
+      <div class="footer-sub">Baked fresh at UNIMAS &middot; Group 10, 2026</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const openBtn = document.getElementById('open-sidebar-btn');
+      const closeBtn = document.getElementById('close-sidebar-btn');
+      const drawer = document.getElementById('sidebar-drawer');
+      const backdrop = document.getElementById('sidebar-backdrop');
+
+      function openDrawer() {
+        drawer.hidden = false;
+        backdrop.hidden = false;
+        requestAnimationFrame(() => drawer.classList.add('is-open'));
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('is-open');
+        backdrop.hidden = true;
+        setTimeout(() => {
+          if (!drawer.classList.contains('is-open')) {
+            drawer.hidden = true;
+          }
+        }, 200);
+      }
+
+      openBtn?.addEventListener('click', openDrawer);
+      closeBtn?.addEventListener('click', closeDrawer);
+      backdrop?.addEventListener('click', closeDrawer);
+    })();
+  </script>
 </body>
 </html>
