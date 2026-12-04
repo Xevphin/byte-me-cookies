@@ -1,83 +1,52 @@
-
 <?php
-
-// Start session
 session_start();
-
-// Connect to database
 require_once __DIR__ . '/../config/db.php';
 
-// Store messages
 $error = "";
 $success = "";
 
-// Process login form
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
     $email = trim($_POST["email"] ?? "");
     $password = $_POST["password"] ?? "";
 
-    // Validate empty fields
     if ($email === "" || $password === "") {
-
         $error = "Please enter your email and password.";
-
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-
         $error = "Please enter a valid email address.";
-
     } else {
-
-        // Find user using prepared statement
         $stmt = $conn->prepare(
-            "SELECT id, full_name, email, password_hash, role
-             FROM users
-             WHERE email = ?"
+            "SELECT user_id, username, full_name, email, password_hash, role
+             FROM `USER`
+             WHERE email = ? LIMIT 1"
         );
-
         $stmt->bind_param("s", $email);
         $stmt->execute();
-
         $result = $stmt->get_result();
 
-        // Verify user credentials
         if ($user = $result->fetch_assoc()) {
-
             if (password_verify($password, $user["password_hash"])) {
-
-                // Regenerate session ID
                 session_regenerate_id(true);
-
-                // Store session information
-                $_SESSION["user_id"] = $user["id"];
+                $_SESSION["user_id"] = $user["user_id"];
+                $_SESSION["username"] = $user["username"];
                 $_SESSION["role"] = $user["role"];
                 $_SESSION["full_name"] = $user["full_name"];
                 $_SESSION["email"] = $user["email"];
 
-              header("Location: ../profile.php");
-              exit;
-
+                header("Location: ../profile.php");
+                exit;
             } else {
-
                 $error = "Invalid email or password.";
-
             }
-
         } else {
-
             $error = "Invalid email or password.";
-
         }
-
         $stmt->close();
     }
 }
 
-// Escape output to prevent XSS
 function e($value) {
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
-
 ?>
 
 <!DOCTYPE html>

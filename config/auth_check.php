@@ -7,8 +7,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Check login status
 if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
+    header("Location: /byte-me-cookies/auth/login.php");
     exit;
 }
-
 ?>

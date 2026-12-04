@@ -1,145 +1,80 @@
-
 <?php
-
-// Connect to database
 require_once __DIR__ . '/../config/db.php';
 
-// Store messages
 $errors = [];
 $success = "";
 
-// Form values
 $full_name = "";
 $email = "";
 $phone = "";
-$delivery_address = "";
+$campus = "";
 
-// Process registration form
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
-    // Get form values
     $full_name = trim($_POST["full_name"] ?? "");
     $email = trim($_POST["email"] ?? "");
     $phone = trim($_POST["phone"] ?? "");
-    $delivery_address = trim($_POST["delivery_address"] ?? "");
-
+    $campus = trim($_POST["campus"] ?? $_POST["delivery_address"] ?? "");
     $password = $_POST["password"] ?? "";
     $confirm_password = $_POST["confirm_password"] ?? "";
 
-    // 1. Validate required fields
-    if (
-        $full_name === "" ||
-        $email === "" ||
-        $password === "" ||
-        $confirm_password === ""
-    ) {
+    if ($full_name === "" || $email === "" || $password === "" || $confirm_password === "") {
         $errors[] = "Please fill in all required fields.";
     }
 
-    // 2. Validate email
     if ($email !== "" && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Please enter a valid email address.";
     }
 
-    // 3. Validate password
-    // Minimum 8 characters, at least one letter and one number.
-    // No spaces allowed.
-
-    $password_pattern = '/^(?=.*[A-Za-z])(?=.*\d)\S{8,}$/';
-
+    // Strict SRS Password Rule: 6–8 chars, 1 uppercase, 1 number, 1 special char, no spaces
+    $password_pattern = '/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])[^\s]{6,8}$/';
     if (!preg_match($password_pattern, $password)) {
-
-        $errors[] = "Password must be at least 8 characters and contain at least one letter and one number. No spaces allowed.";
-
+        $errors[] = "Password must be 6–8 characters with at least 1 uppercase letter, 1 number, 1 special character, and no spaces.";
     }
 
-    // 4. Confirm password
     if ($password !== $confirm_password) {
-
         $errors[] = "Passwords do not match.";
-
     }
 
-    // 5. Validate Privacy Notice
-    if (
-        !isset($_POST["privacy_notice"]) ||
-        $_POST["privacy_notice"] !== "1"
-    ) {
-
+    if (!isset($_POST["privacy_notice"]) || $_POST["privacy_notice"] !== "1") {
         $errors[] = "Please agree to the Privacy Notice.";
-
     }
 
-    // 6. Check duplicate email
     if (empty($errors)) {
-
-        $check = $conn->prepare(
-            "SELECT id FROM users WHERE email = ?"
-        );
-
+        $check = $conn->prepare("SELECT user_id FROM `USER` WHERE email = ? LIMIT 1");
         $check->bind_param("s", $email);
         $check->execute();
-
         $result = $check->get_result();
 
         if ($result->num_rows > 0) {
-
             $errors[] = "This email is already registered.";
-
         }
-
         $check->close();
     }
 
-    // 7. Save user into database
     if (empty($errors)) {
-
-        // Hash password before saving
-        $password_hash = password_hash(
-            $password,
-            PASSWORD_DEFAULT
-        );
+        $baseUser = preg_replace('/[^a-zA-Z0-9_]/', '', strstr($email, '@', true)) ?: 'member';
+        $username = substr($baseUser, 0, 15) . '_' . random_int(100, 999);
+        $password_hash = password_hash($password, PASSWORD_DEFAULT);
 
         $stmt = $conn->prepare(
-            "INSERT INTO users
-            (full_name, email, password_hash, phone, delivery_address)
-            VALUES (?, ?, ?, ?, ?)"
+            "INSERT INTO `USER` (username, email, password_hash, full_name, phone, campus)
+             VALUES (?, ?, ?, ?, ?, ?)"
         );
-
-        $stmt->bind_param(
-            "sssss",
-            $full_name,
-            $email,
-            $password_hash,
-            $phone,
-            $delivery_address
-        );
+        $stmt->bind_param("ssssss", $username, $email, $password_hash, $full_name, $phone, $campus);
 
         if ($stmt->execute()) {
-
             $success = "Registration successful! You can now log in.";
-
-            // Clear form values
-            $full_name = "";
-            $email = "";
-            $phone = "";
-            $delivery_address = "";
-
+            $full_name = $email = $phone = $campus = "";
         } else {
-
             $errors[] = "Registration failed. Please try again.";
-
         }
-
         $stmt->close();
     }
 }
 
-// Escape output to prevent XSS
 function e($value) {
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
-
 ?>
 
 <!DOCTYPE html>
@@ -296,6 +231,35 @@ function e($value) {
 
             </div>
 
+            <!-- PHONE -->
+            <div class="form-group">
+                <label>
+                    Phone Number
+                </label>
+                <input
+                    type="text"
+                    name="phone"
+                    value="<?= e($phone); ?>"
+                    maxlength="25"
+                    autocomplete="tel"
+                    placeholder="e.g. 012-3456789"
+                >
+            </div>
+
+            <!-- CAMPUS / DELIVERY LOCATION -->
+            <div class="form-group">
+                <label>
+                    Campus / Default Delivery Location
+                </label>
+                <input
+                    type="text"
+                    name="campus"
+                    value="<?= e($campus); ?>"
+                    maxlength="100"
+                    placeholder="e.g. Kolej Rafflesia / FCSIT UNIMAS"
+                >
+            </div>
+
             <!-- PASSWORD -->
             <div class="form-group">
 
@@ -343,8 +307,7 @@ function e($value) {
                 </div>
 
                 <small class="password-hint">
-                    Password needs at least 8 characters with a letter
-                    and a number. No spaces allowed.
+                    6–8 characters with at least 1 uppercase letter, 1 number, 1 special character, and no spaces.
                 </small>
 
             </div>
