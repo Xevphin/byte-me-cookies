@@ -61,6 +61,14 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
       </div>
     </a>
 
+    <!-- Desktop top navigation (Figma D1). Hidden by default; storefront.css shows it on wide screens. -->
+    <nav class="desktop-nav" aria-label="Main" hidden>
+      <a href="/byte-me-cookies/index.php" class="<?= $currentPage === 'index.php' ? 'is-active' : '' ?>">Home</a>
+      <a href="/byte-me-cookies/cookies.php" class="<?= in_array($currentPage, ['cookies.php', 'cookie-details.php'], true) ? 'is-active' : '' ?>">Cookies</a>
+      <a href="/byte-me-cookies/index.php#promotions">Promotions</a>
+      <a href="/byte-me-cookies/my-orders.php" class="<?= $currentPage === 'my-orders.php' ? 'is-active' : '' ?>">My Orders</a>
+    </nav>
+
     <div class="topbar-actions">
       <a href="/byte-me-cookies/cart.php" class="icon-link" aria-label="Cart">
         &#128717;<?php if ($cartCount > 0): ?><span class="cart-badge"><?= (int)$cartCount ?></span><?php endif; ?>
