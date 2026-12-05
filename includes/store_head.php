@@ -16,6 +16,9 @@ $pageTitle = $pageTitle ?? 'Byte Me Cookies';
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/storefront.css?v=<?= filemtime(__DIR__ . "/../assets/css/storefront.css") ?>">
+  <?php if (!empty($extraCss)): ?>
+    <link rel="stylesheet" href="<?= e($extraCss) ?>?v=<?= filemtime(__DIR__ . '/../' . $extraCss) ?>">
+  <?php endif; ?>
 </head>
 <body class="app-body store">
   <a class="skip-link" href="#main">Skip to content</a>

@@ -716,3 +716,14 @@ body.auth-page {
 .sidebar-footer-note strong {
   color: var(--brown);
 }
+
+@media (min-width: 900px) {
+  body.store .profile-hero,
+  body.store .status-banner,
+  body.store .form-section,
+  body.store .logout-row {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
