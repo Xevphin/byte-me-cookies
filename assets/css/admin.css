@@ -1,0 +1,316 @@
+/* ==========================================
+   BYTE ME COOKIES - ADMIN PANEL STYLES
+   ========================================== */
+body.admin-body {
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  margin: 0;
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.admin-sidebar {
+  width: 240px;
+  background-color: var(--brown);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  padding: 22px 14px;
+  flex-shrink: 0;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  margin-bottom: 18px;
+}
+
+.admin-brand-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--white);
+}
+
+.admin-badge {
+  display: inline-block;
+  background-color: var(--gold);
+  color: var(--dark-brown);
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+
+.admin-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+}
+
+.admin-nav-link.active {
+  background-color: var(--surface);
+  color: var(--brown);
+  font-weight: 700;
+}
+
+.admin-sidebar-footer {
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.admin-logout-link {
+  display: block;
+  padding: 10px 14px;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* Main Content */
+.admin-main {
+  flex: 1;
+  padding: 24px 28px;
+  overflow-x: auto;
+}
+
+.admin-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.admin-page-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.75rem;
+  color: var(--brown);
+}
+
+.admin-page-subtitle {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.admin-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-search-input {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background-color: var(--white);
+  font-size: 0.86rem;
+  width: 220px;
+}
+
+.admin-profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.admin-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--gold);
+  color: var(--dark-brown);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+
+/* KPI Cards (A1) */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  border-radius: 16px;
+  padding: 18px;
+  border: 1px solid var(--border);
+}
+
+.kpi-card.pink { background-color: var(--soft-pink); }
+.kpi-card.green { background-color: var(--soft-green); }
+.kpi-card.amber { background-color: var(--banner-amber); }
+.kpi-card.teal { background-color: var(--soft-teal); }
+
+.kpi-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.kpi-value {
+  font-family: Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--brown);
+}
+
+.kpi-note {
+  font-size: 0.78rem;
+  color: var(--text);
+  margin-top: 4px;
+}
+
+/* Cards & Progress Bar */
+.admin-card {
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.admin-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.admin-card-title {
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+  color: var(--brown);
+}
+
+.progress-track {
+  position: relative;
+  height: 18px;
+  background-color: var(--cream);
+  border-radius: 999px;
+  overflow: visible;
+  margin: 14px 0 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--brown);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.breakeven-marker {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 3px;
+  background-color: var(--teal);
+}
+
+.breakeven-label {
+  font-size: 0.78rem;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+/* Dashboard Bottom Grid */
+.dashboard-split {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 18px;
+}
+
+/* Tables & Badges */
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.admin-table th {
+  text-align: left;
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  border-bottom: 1.5px solid var(--border);
+}
+
+.admin-table td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(223, 206, 184, 0.5);
+  vertical-align: middle;
+}
+
+.admin-table tr:hover {
+  background-color: var(--surface);
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.badge-paid { background-color: var(--soft-green); color: var(--sage-text); }
+.badge-unpaid { background-color: var(--banner-amber); color: #8A5A00; }
+.badge-received { background-color: var(--soft-pink); color: var(--burgundy); }
+.badge-baking { background-color: var(--banner-amber); color: #8A5A00; }
+.badge-ready { background-color: var(--soft-teal); color: var(--success-text); }
+.badge-collected { background-color: var(--soft-green); color: var(--sage-text); }
+
+/* Responsive (UI-01) */
+@media (max-width: 900px) {
+  .admin-layout { flex-direction: column; }
+  .admin-sidebar { width: 100%; }
+  .dashboard-split { grid-template-columns: 1fr; }
+}
