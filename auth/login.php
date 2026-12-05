@@ -4,6 +4,15 @@ require_once __DIR__ . '/../config/db.php';
 
 $error = "";
 $success = "";
+$info = (($_GET["logout"] ?? "") === "success") ? "You have been logged out." : "";
+
+// Safe allow-list for post-login ?next= redirects (blocks open redirects)
+$allowedNext = [
+    'index.php', 'cookies.php', 'menu.php', 'cookie-details.php',
+    'cart.php', 'checkout.php', 'my-orders.php', 'orders.php', 'profile.php'
+];
+$rawNext = $_POST["next"] ?? $_GET["next"] ?? "";
+$nextPage = in_array(basename($rawNext), $allowedNext, true) ? basename($rawNext) : "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $email = trim($_POST["email"] ?? "");
@@ -32,7 +41,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["full_name"] = $user["full_name"];
                 $_SESSION["email"] = $user["email"];
 
-                header("Location: ../profile.php");
+                $redirectTo = $nextPage !== "" ? "../" . $nextPage : "../profile.php";
+                header("Location: " . $redirectTo);
                 exit;
             } else {
                 $error = "Invalid email or password.";
@@ -121,6 +131,19 @@ function e($value) {
             Log in to order cookies and track your orders.
         </p>
 
+        <!-- LOGOUT INFO MESSAGE -->
+        <?php if ($info && !$error): ?>
+
+            <div class="auth-alert info">
+
+                <span>ⓘ</span>
+
+                <span><?= e($info); ?></span>
+
+            </div>
+
+        <?php endif; ?>
+
         <!-- ERROR MESSAGE -->
         <?php if ($error): ?>
 
@@ -155,6 +178,9 @@ function e($value) {
 
         <!-- LOGIN FORM -->
         <form method="POST" action="" class="auth-form">
+            <?php if ($nextPage !== ""): ?>
+                <input type="hidden" name="next" value="<?= e($nextPage); ?>">
+            <?php endif; ?>
 
             <!-- EMAIL -->
             <div class="form-group">

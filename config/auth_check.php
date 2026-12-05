@@ -1,4 +1,3 @@
-
 <?php
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -7,7 +6,8 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Check login status
 if (!isset($_SESSION['user_id'])) {
-    header("Location: /byte-me-cookies/auth/login.php");
+    $back = basename($_SERVER['PHP_SELF']);
+    header("Location: /byte-me-cookies/auth/login.php?next=" . urlencode($back));
     exit;
 }
 ?>

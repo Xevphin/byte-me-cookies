@@ -273,7 +273,8 @@ function e($value) {
                         type="password"
                         id="password"
                         name="password"
-                        minlength="8"
+                        minlength="6"
+                        maxlength="8"
                         autocomplete="new-password"
                         placeholder="Enter password"
                         required
@@ -325,7 +326,8 @@ function e($value) {
                         type="password"
                         id="confirm_password"
                         name="confirm_password"
-                        minlength="8"
+                        minlength="6"
+                        maxlength="8"
                         autocomplete="new-password"
                         placeholder="Re-enter password"
                         required
