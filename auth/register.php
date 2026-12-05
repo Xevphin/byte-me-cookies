@@ -98,7 +98,7 @@ function e($value) {
     <!-- HEADER -->
     <header class="auth-header">
 
-        <div class="menu-icon">☰</div>
+        <a href="../index.php" class="icon-link" aria-label="Back to Home" title="Back to Home">&larr;</a>
 
         <div class="brand">
 

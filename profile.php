@@ -110,9 +110,11 @@ $initials = strtoupper(
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Member Profile - Byte Me Cookies</title>
+  <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/storefront.css">
 </head>
-<body class="app-body">
+<body class="app-body store">
   <?php include __DIR__ . '/includes/header.php'; ?>
 
   <main class="page-content">

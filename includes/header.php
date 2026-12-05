@@ -22,11 +22,11 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
   <p class="sidebar-section-label">EXPLORE</p>
   <nav class="sidebar-nav">
     <a href="/byte-me-cookies/index.php" class="sidebar-link <?= $currentPage === 'index.php' ? 'is-active' : '' ?>">Home <span>&rsaquo;</span></a>
-    <a href="/byte-me-cookies/menu.php" class="sidebar-link <?= in_array($currentPage, ['menu.php', 'cookies.php', 'cookie-details.php'], true) ? 'is-active' : '' ?>">Shop cookies <span>&rsaquo;</span></a>
+    <a href="/byte-me-cookies/menu.php" class="sidebar-link <?= $currentPage === 'menu.php' ? 'is-active' : '' ?>">Shop cookies <span>&rsaquo;</span></a>
     <a href="/byte-me-cookies/promotions.php" class="sidebar-link <?= $currentPage === 'promotions.php' ? 'is-active' : '' ?>">Promotions <span>&rsaquo;</span></a>
     <a href="/byte-me-cookies/baking-schedule.php" class="sidebar-link <?= $currentPage === 'baking-schedule.php' ? 'is-active' : '' ?>">Baking schedule <span>&rsaquo;</span></a>
     <?php if (isset($_SESSION['user_id'])): ?>
-      <a href="/byte-me-cookies/orders.php" class="sidebar-link <?= in_array($currentPage, ['orders.php', 'my-orders.php'], true) ? 'is-active' : '' ?>">My orders <span>&rsaquo;</span></a>
+      <a href="/byte-me-cookies/orders.php" class="sidebar-link <?= $currentPage === 'orders.php' ? 'is-active' : '' ?>">My orders <span>&rsaquo;</span></a>
       <a href="/byte-me-cookies/profile.php" class="sidebar-link <?= $currentPage === 'profile.php' ? 'is-active' : '' ?>">Profile <span>&rsaquo;</span></a>
     <?php else: ?>
       <a href="/byte-me-cookies/auth/login.php" class="sidebar-link">Log in / Register <span>&rsaquo;</span></a>
@@ -71,7 +71,8 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 
     <div class="topbar-actions">
       <a href="/byte-me-cookies/cart.php" class="icon-link" aria-label="Cart">
-        &#128717;<?php if ($cartCount > 0): ?><span class="cart-badge"><?= (int)$cartCount ?></span><?php endif; ?>
+        &#128717;
+        <?php if ($cartCount > 0): ?><span class="cart-badge"><?= (int)$cartCount ?></span><?php endif; ?>
       </a>
       <a href="<?= isset($_SESSION['user_id']) ? '/byte-me-cookies/profile.php' : '/byte-me-cookies/auth/login.php' ?>" class="icon-link" aria-label="Member Profile">&#128100;</a>
     </div>

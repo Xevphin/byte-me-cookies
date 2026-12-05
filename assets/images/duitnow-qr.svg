@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 310" width="260" height="310" role="img" aria-label="Mock DuitNow QR for Byte Me Cookies">
+  <!-- Outer DuitNow Magenta Card -->
+  <rect x="4" y="4" width="252" height="302" rx="18" fill="#ED006C"/>
+  <!-- Top Header -->
+  <text x="130" y="34" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="0.5">DuitNow QR</text>
+  <text x="130" y="50" text-anchor="middle" fill="#FFD6E8" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1">MALAYSIA NATIONAL QR · DEMO</text>
+
+  <!-- White QR Area -->
+  <rect x="20" y="62" width="220" height="196" rx="12" fill="#FFFFFF"/>
+
+  <!-- Top-Left Finder Pattern -->
+  <rect x="34" y="76" width="44" height="44" rx="4" fill="#1F1A1C"/>
+  <rect x="41" y="83" width="30" height="30" rx="2" fill="#FFFFFF"/>
+  <rect x="48" y="90" width="16" height="16" rx="1" fill="#1F1A1C"/>
+
+  <!-- Top-Right Finder Pattern -->
+  <rect x="182" y="76" width="44" height="44" rx="4" fill="#1F1A1C"/>
+  <rect x="189" y="83" width="30" height="30" rx="2" fill="#FFFFFF"/>
+  <rect x="196" y="90" width="16" height="16" rx="1" fill="#1F1A1C"/>
+
+  <!-- Bottom-Left Finder Pattern -->
+  <rect x="34" y="200" width="44" height="44" rx="4" fill="#1F1A1C"/>
+  <rect x="41" y="207" width="30" height="30" rx="2" fill="#FFFFFF"/>
+  <rect x="48" y="214" width="16" height="16" rx="1" fill="#1F1A1C"/>
+
+  <!-- Decorative Mock QR Modules -->
+  <g fill="#1F1A1C">
+    <rect x="90" y="78" width="10" height="10"/><rect x="108" y="78" width="10" height="10"/><rect x="128" y="78" width="10" height="10"/><rect x="150" y="78" width="10" height="10"/><rect x="166" y="78" width="10" height="10"/>
+    <rect x="90" y="96" width="10" height="10"/><rect x="118" y="96" width="16" height="10"/><rect x="148" y="96" width="10" height="10"/><rect x="166" y="96" width="10" height="10"/>
+    <rect x="90" y="114" width="18" height="10"/><rect x="132" y="114" width="10" height="10"/><rect x="156" y="114" width="16" height="10"/>
+    <rect x="36" y="132" width="12" height="10"/><rect x="56" y="132" width="18" height="10"/><rect x="86" y="132" width="10" height="10"/><rect x="166" y="132" width="10" height="10"/><rect x="186" y="132" width="16" height="10"/><rect x="212" y="132" width="12" height="10"/>
+    <rect x="36" y="150" width="10" height="16"/><rect x="58" y="150" width="10" height="10"/><rect x="78" y="150" width="16" height="10"/><rect x="168" y="150" width="14" height="10"/><rect x="194" y="150" width="10" height="16"/><rect x="214" y="150" width="10" height="10"/>
+    <rect x="36" y="176" width="18" height="10"/><rect x="64" y="176" width="10" height="10"/><rect x="86" y="176" width="10" height="10"/><rect x="166" y="176" width="10" height="10"/><rect x="186" y="176" width="20" height="10"/><rect x="214" y="176" width="10" height="10"/>
+    <rect x="90" y="198" width="10" height="10"/><rect x="110" y="198" width="16" height="10"/><rect x="140" y="198" width="10" height="10"/><rect x="162" y="198" width="14" height="10"/><rect x="188" y="198" width="10" height="10"/><rect x="208" y="198" width="16" height="10"/>
+    <rect x="90" y="216" width="16" height="10"/><rect x="118" y="216" width="10" height="10"/><rect x="138" y="216" width="18" height="10"/><rect x="168" y="216" width="10" height="10"/><rect x="192" y="216" width="16" height="10"/>
+    <rect x="90" y="234" width="10" height="10"/><rect x="110" y="234" width="12" height="10"/><rect x="134" y="234" width="10" height="10"/><rect x="156" y="234" width="16" height="10"/><rect x="184" y="234" width="10" height="10"/><rect x="206" y="234" width="18" height="10"/>
+  </g>
+
+  <!-- Center DuitNow Badge -->
+  <rect x="106" y="138" width="48" height="44" rx="8" fill="#ED006C" stroke="#FFFFFF" stroke-width="4"/>
+  <text x="130" y="159" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="11" font-weight="800">DN</text>
+  <text x="130" y="172" text-anchor="middle" fill="#FFD6E8" font-family="Arial, sans-serif" font-size="8" font-weight="700">TEST</text>
+
+  <!-- Merchant Footer -->
+  <text x="130" y="278" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="13" font-weight="800">BYTE ME COOKIES</text>
+  <text x="130" y="294" text-anchor="middle" fill="#FFD6E8" font-family="Arial, sans-serif" font-size="10">UNIMAS · FOR DEMO USE ONLY</text>
+</svg>
