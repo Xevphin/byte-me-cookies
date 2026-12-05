@@ -1,39 +1,81 @@
 <?php
-// Comment out admin_check.php temporarily ONLY while testing UI without logging in,
-// then uncomment before committing!
-// require_once __DIR__ . '/../config/admin_check.php';
-require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
+
+if (!is_admin()) {
+    header("Location: ../auth/login.php");
+    exit;
+}
 
 $page_title = "Dashboard";
 $page_subtitle = "Overview of orders, monthly cookie target & baking session";
 
-// Sample prototype metrics (we will connect live SQL queries next!)
-$orders_today = 12;
-$cookies_sold_month = 348;
-$monthly_revenue = 1820.00;
-$estimated_profit = 910.00;
+// 1. Orders Today (excluding Cancelled)
+$res_today = $conn->query("SELECT COUNT(*) AS cnt FROM `ORDER` WHERE DATE(created_at) = CURDATE() AND order_status != 'Cancelled'");
+$orders_today = (int)($res_today->fetch_assoc()['cnt'] ?? 0);
+
+// 2. Cookies Sold This Month (valid non-cancelled orders)
+$res_cookies = $conn->query("
+    SELECT COALESCE(SUM(oi.quantity), 0) AS total_qty
+    FROM `ORDER_ITEM` oi
+    JOIN `ORDER` o ON oi.order_id = o.order_id
+    WHERE MONTH(o.created_at) = MONTH(CURDATE())
+      AND YEAR(o.created_at) = YEAR(CURDATE())
+      AND o.order_status != 'Cancelled'
+");
+$cookies_sold_month = (int)($res_cookies->fetch_assoc()['total_qty'] ?? 0);
+
+// 3. Monthly Revenue (Verified payments or non-cancelled orders this month)
+$res_rev = $conn->query("
+    SELECT COALESCE(SUM(total_amount), 0) AS rev
+    FROM `ORDER`
+    WHERE MONTH(created_at) = MONTH(CURDATE())
+      AND YEAR(created_at) = YEAR(CURDATE())
+      AND order_status != 'Cancelled'
+");
+$monthly_revenue = (float)($res_rev->fetch_assoc()['rev'] ?? 0.00);
+$estimated_profit = $monthly_revenue * 0.50; // ~50% net margin after ingredients
 
 $target_cookies = 500;
 $breakeven_cookies = 420;
 $progress_percent = min(100, round(($cookies_sold_month / $target_cookies) * 100));
 $breakeven_percent = round(($breakeven_cookies / $target_cookies) * 100);
 
-$recent_orders = [
-    ['order_no' => 'BMC-20261124-012', 'member' => 'aina_bites', 'items' => 'Classic × 2, Red Velvet × 1', 'total' => 'RM18.00', 'pay' => 'Unpaid', 'status' => 'Order Received'],
-    ['order_no' => 'BMC-20261124-011', 'member' => 'haziq.dev', 'items' => 'Pandan Gula Melaka × 4', 'total' => 'RM20.00', 'pay' => 'Paid', 'status' => 'Baking'],
-    ['order_no' => 'BMC-20261124-010', 'member' => 'syifaa_99', 'items' => 'Double Dark Espresso × 2', 'total' => 'RM10.00', 'pay' => 'Unpaid', 'status' => 'Ready / Rider Nearby'],
-    ['order_no' => 'BMC-20261124-009', 'member' => 'zuraina', 'items' => 'Red Velvet × 3, Walnut × 1', 'total' => 'RM20.00', 'pay' => 'Paid', 'status' => 'Ready / Rider Nearby'],
-    ['order_no' => 'BMC-20261124-008', 'member' => 'batrisya.q', 'items' => 'Classic × 6', 'total' => 'RM30.00', 'pay' => 'Paid', 'status' => 'Collected / Received'],
-];
+// 4. Recent 5 Orders
+$recent_orders = [];
+$res_recent = $conn->query("
+    SELECT o.order_id, o.total_amount, o.payment_status, o.order_status, o.created_at,
+           u.username,
+           GROUP_CONCAT(CONCAT(c.flavour_name, ' × ', oi.quantity) SEPARATOR ', ') AS items_summary
+    FROM `ORDER` o
+    JOIN `USER` u ON o.user_id = u.user_id
+    LEFT JOIN `ORDER_ITEM` oi ON o.order_id = oi.order_id
+    LEFT JOIN `COOKIE` c ON oi.cookie_id = c.cookie_id
+    GROUP BY o.order_id
+    ORDER BY o.created_at DESC
+    LIMIT 5
+");
+while ($row = $res_recent->fetch_assoc()) {
+    $recent_orders[] = $row;
+}
 
-$flavour_sales = [
-    ['name' => 'Classic Sea Salt Choc Chip', 'sold' => 98],
-    ['name' => 'Pandan Gula Melaka', 'sold' => 76],
-    ['name' => 'Double Dark Espresso', 'sold' => 64],
-    ['name' => 'Red Velvet Cream Cheese', 'sold' => 52],
-    ['name' => 'Brown Butter Walnut', 'sold' => 34],
-    ['name' => 'Matcha White Chocolate', 'sold' => 24],
-];
+// 5. Sales by Flavour (All flavours from COOKIE table)
+$flavour_sales = [];
+$max_sold = 1;
+$res_flavours = $conn->query("
+    SELECT c.flavour_name, COALESCE(SUM(oi.quantity), 0) AS sold
+    FROM `COOKIE` c
+    LEFT JOIN `ORDER_ITEM` oi ON c.cookie_id = oi.cookie_id
+    LEFT JOIN `ORDER` o ON oi.order_id = o.order_id AND o.order_status != 'Cancelled'
+    GROUP BY c.cookie_id
+    ORDER BY sold DESC
+");
+while ($row = $res_flavours->fetch_assoc()) {
+    $row['sold'] = (int)$row['sold'];
+    if ($row['sold'] > $max_sold) {
+        $max_sold = $row['sold'];
+    }
+    $flavour_sales[] = $row;
+}
 
 include __DIR__ . '/../includes/admin_head.php';
 ?>
@@ -43,12 +85,12 @@ include __DIR__ . '/../includes/admin_head.php';
     <div class="kpi-card pink">
         <div class="kpi-label">Orders Today</div>
         <div class="kpi-value"><?= $orders_today ?></div>
-        <div class="kpi-note">Active pre-orders</div>
+        <div class="kpi-note">Active pre-orders today</div>
     </div>
     <div class="kpi-card green">
         <div class="kpi-label">Cookies Sold (Month)</div>
         <div class="kpi-value"><?= $cookies_sold_month ?> / <?= $target_cookies ?></div>
-        <div class="kpi-note"><?= $target_cookies - $cookies_sold_month ?> cookies to goal</div>
+        <div class="kpi-note"><?= max(0, $target_cookies - $cookies_sold_month) ?> cookies to goal</div>
     </div>
     <div class="kpi-card amber">
         <div class="kpi-label">Monthly Revenue</div>
@@ -73,8 +115,8 @@ include __DIR__ . '/../includes/admin_head.php';
         <div class="breakeven-marker" style="left: <?= $breakeven_percent ?>%;" title="Break-even: 420 cookies"></div>
     </div>
     <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span class="breakeven-label">▲ Break-even point: 420 cookies (RM2,100)</span>
-        <span style="font-size: 0.8rem; color: var(--muted);">Goal: 500 cookies (RM2,500)</span>
+        <span class="breakeven-label">▲ Break-even point: 420 cookies</span>
+        <span style="font-size: 0.8rem; color: var(--muted);">Goal: 500 cookies</span>
     </div>
 </section>
 
@@ -89,7 +131,7 @@ include __DIR__ . '/../includes/admin_head.php';
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th>Order No.</th>
+                        <th>Order ID</th>
                         <th>Member</th>
                         <th>Cookies</th>
                         <th>Total</th>
@@ -98,20 +140,27 @@ include __DIR__ . '/../includes/admin_head.php';
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($recent_orders as $order): ?>
-                    <tr>
-                        <td><strong><?= htmlspecialchars($order['order_no']) ?></strong></td>
-                        <td><?= htmlspecialchars($order['member']) ?></td>
-                        <td><?= htmlspecialchars($order['items']) ?></td>
-                        <td><?= htmlspecialchars($order['total']) ?></td>
-                        <td>
-                            <span class="badge <?= $order['pay'] === 'Paid' ? 'badge-paid' : 'badge-unpaid' ?>">
-                                <?= htmlspecialchars($order['pay']) ?>
-                            </span>
-                        </td>
-                        <td><?= htmlspecialchars($order['status']) ?></td>
-                    </tr>
-                    <?php endforeach; ?>
+                    <?php if (empty($recent_orders)): ?>
+                        <tr><td colspan="6" style="text-align:center; color:var(--muted);">No orders placed yet.</td></tr>
+                    <?php else: ?>
+                        <?php foreach ($recent_orders as $order): 
+                            $order_code = 'BMC-' . date('Ymd', strtotime($order['created_at'])) . '-' . str_pad($order['order_id'], 3, '0', STR_PAD_LEFT);
+                            $pay_badge = $order['payment_status'] === 'Verified' ? 'badge-paid' : ($order['payment_status'] === 'Rejected' ? 'badge-received' : 'badge-unpaid');
+                        ?>
+                        <tr>
+                            <td><strong><?= htmlspecialchars($order_code) ?></strong></td>
+                            <td><?= htmlspecialchars($order['username']) ?></td>
+                            <td><?= htmlspecialchars($order['items_summary'] ?: '—') ?></td>
+                            <td>RM<?= number_format((float)$order['total_amount'], 2) ?></td>
+                            <td>
+                                <span class="badge <?= $pay_badge ?>">
+                                    <?= htmlspecialchars($order['payment_status']) ?>
+                                </span>
+                            </td>
+                            <td><?= htmlspecialchars($order['order_status']) ?></td>
+                        </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
@@ -123,11 +172,11 @@ include __DIR__ . '/../includes/admin_head.php';
         </div>
         <div style="display: flex; flex-direction: column; gap: 12px;">
             <?php foreach ($flavour_sales as $flavour): 
-                $bar_width = min(100, round(($flavour['sold'] / 100) * 100));
+                $bar_width = min(100, round(($flavour['sold'] / $max_sold) * 100));
             ?>
             <div>
                 <div style="display: flex; justify-content: space-between; font-size: 0.83rem; margin-bottom: 4px;">
-                    <span><?= htmlspecialchars($flavour['name']) ?></span>
+                    <span><?= htmlspecialchars($flavour['flavour_name']) ?></span>
                     <strong><?= $flavour['sold'] ?></strong>
                 </div>
                 <div style="height: 8px; background: var(--cream); border-radius: 999px; overflow: hidden;">
