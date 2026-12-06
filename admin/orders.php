@@ -44,10 +44,6 @@ $types = "";
 
 if (!empty($_GET['search'])) {
     $search = trim($_GET['search']);
-<<<<<<< Updated upstream
-    // Support searching by numeric ID or BMC-YYYYMMDD-XXX format
-=======
->>>>>>> Stashed changes
     $numeric_id = preg_replace('/^BMC-\d{8}-0*/i', '', $search);
     if (ctype_digit($numeric_id)) {
         $where[] = "o.order_id = ?";
@@ -229,10 +225,6 @@ include __DIR__ . '/../includes/admin_head.php';
             </div>
         </div>
 
-<<<<<<< Updated upstream
-        <!-- Right: Admin Actions (FR-32, FR-33) -->
-=======
->>>>>>> Stashed changes
         <div style="display: flex; flex-direction: column; gap: 8px;">
             <form method="POST" style="margin:0;">
                 <input type="hidden" name="action" value="update_payment">
@@ -361,8 +353,6 @@ function openReceiptModal() {
     document.getElementById('rec-ref').textContent = currentOrder.payment_ref || 'N/A';
     document.getElementById('rec-customer').textContent = currentOrder.username;
     document.getElementById('rec-status').textContent = currentOrder.payment_status;
-<<<<<<< Updated upstream
-=======
 
     const proofCard = document.getElementById('uploaded-proof-card');
     if (currentOrder.receipt_path) {
@@ -373,20 +363,7 @@ function openReceiptModal() {
     } else {
         proofCard.style.display = 'none';
     }
->>>>>>> Stashed changes
 
-    // Show uploaded receipt image if available
-    const proofCard = document.getElementById('uploaded-proof-card');
-    if (currentOrder.receipt_path) {
-        const path = currentOrder.receipt_path.startsWith('/') ? currentOrder.receipt_path : '/byte-me-cookies/' + currentOrder.receipt_path;
-        document.getElementById('uploaded-proof-img').src = path;
-        document.getElementById('uploaded-proof-link').href = path;
-        proofCard.style.display = 'block';
-    } else {
-        proofCard.style.display = 'none';
-    }
-
-    // Parse "Flavour × Qty @ UnitPrice||..."
     const itemsContainer = document.getElementById('rec-items-list');
     itemsContainer.innerHTML = '';
     let totalCookies = 0;
