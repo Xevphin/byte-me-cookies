@@ -44,7 +44,10 @@ $types = "";
 
 if (!empty($_GET['search'])) {
     $search = trim($_GET['search']);
+<<<<<<< Updated upstream
     // Support searching by numeric ID or BMC-YYYYMMDD-XXX format
+=======
+>>>>>>> Stashed changes
     $numeric_id = preg_replace('/^BMC-\d{8}-0*/i', '', $search);
     if (ctype_digit($numeric_id)) {
         $where[] = "o.order_id = ?";
@@ -204,7 +207,6 @@ include __DIR__ . '/../includes/admin_head.php';
 <!-- Selected Order Detail & DuitNow Verification Panel (FR-31, FR-32, Figure 4.4) -->
 <section class="admin-card" style="border: 2px solid var(--brown);">
     <div style="display: grid; grid-template-columns: 1.5fr 1fr 0.9fr; gap: 20px; align-items: center;">
-        <!-- Left: Order & Customer Details -->
         <div>
             <h2 id="detail-order-no" style="font-family: Georgia, serif; color: var(--brown); margin-bottom: 4px;"><?= htmlspecialchars($selected['order_code']) ?></h2>
             <p id="detail-member" style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;"><?= htmlspecialchars($selected['username']) ?> · <?= htmlspecialchars($selected['contact_phone']) ?></p>
@@ -216,7 +218,6 @@ include __DIR__ . '/../includes/admin_head.php';
             </table>
         </div>
 
-        <!-- Middle: DuitNow Payment Proof Box (EI-03, FR-31) -->
         <div style="background: var(--cream); border-radius: 14px; padding: 14px; text-align: center;">
             <div style="font-weight: 700; font-size: 0.85rem; color: var(--brown);">Payment proof</div>
             <div id="detail-ref" style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;">Ref no. <?= htmlspecialchars($selected['payment_ref'] ?: 'N/A') ?></div>
@@ -228,7 +229,10 @@ include __DIR__ . '/../includes/admin_head.php';
             </div>
         </div>
 
+<<<<<<< Updated upstream
         <!-- Right: Admin Actions (FR-32, FR-33) -->
+=======
+>>>>>>> Stashed changes
         <div style="display: flex; flex-direction: column; gap: 8px;">
             <form method="POST" style="margin:0;">
                 <input type="hidden" name="action" value="update_payment">
@@ -357,6 +361,19 @@ function openReceiptModal() {
     document.getElementById('rec-ref').textContent = currentOrder.payment_ref || 'N/A';
     document.getElementById('rec-customer').textContent = currentOrder.username;
     document.getElementById('rec-status').textContent = currentOrder.payment_status;
+<<<<<<< Updated upstream
+=======
+
+    const proofCard = document.getElementById('uploaded-proof-card');
+    if (currentOrder.receipt_path) {
+        const path = currentOrder.receipt_path.startsWith('/') ? currentOrder.receipt_path : '/byte-me-cookies/' + currentOrder.receipt_path;
+        document.getElementById('uploaded-proof-img').src = path;
+        document.getElementById('uploaded-proof-link').href = path;
+        proofCard.style.display = 'block';
+    } else {
+        proofCard.style.display = 'none';
+    }
+>>>>>>> Stashed changes
 
     // Show uploaded receipt image if available
     const proofCard = document.getElementById('uploaded-proof-card');

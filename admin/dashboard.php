@@ -24,7 +24,11 @@ $res_cookies = $conn->query("
 ");
 $cookies_sold_month = (int)($res_cookies->fetch_assoc()['total_qty'] ?? 0);
 
+<<<<<<< Updated upstream
 // 3. Monthly Revenue (Verified payments or non-cancelled orders this month)
+=======
+// 3. Monthly Revenue (non-cancelled orders this month)
+>>>>>>> Stashed changes
 $res_rev = $conn->query("
     SELECT COALESCE(SUM(total_amount), 0) AS rev
     FROM `ORDER`
@@ -33,7 +37,11 @@ $res_rev = $conn->query("
       AND order_status != 'Cancelled'
 ");
 $monthly_revenue = (float)($res_rev->fetch_assoc()['rev'] ?? 0.00);
+<<<<<<< Updated upstream
 $estimated_profit = $monthly_revenue * 0.50; // ~50% net margin after ingredients
+=======
+$estimated_profit = $monthly_revenue * 0.50;
+>>>>>>> Stashed changes
 
 $target_cookies = 500;
 $breakeven_cookies = 420;
