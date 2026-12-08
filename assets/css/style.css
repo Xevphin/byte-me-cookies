@@ -42,10 +42,8 @@ body.auth-page {
 }
 
 body.auth-page {
-  padding: 20px 14px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  padding: 0;
+  display: block;
 }
 
 /* ==========================================
@@ -64,9 +62,206 @@ body.auth-page {
 }
 
 .auth-wrapper {
-  min-height: auto;
-  border-radius: 28px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  border-radius: 0;
+  box-shadow: none;
   overflow: hidden;
+}
+
+.auth-content {
+  flex: 1;
+}
+
+/* Desktop-only Shopee-style Auth Shell (hidden on mobile < 900px) */
+.auth-desktop-topbar,
+.auth-hero-copy,
+.auth-desktop-footer {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  body.auth-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--surface);
+  }
+
+  .auth-desktop-topbar {
+    display: block;
+    width: 100%;
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .auth-desktop-topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .auth-desktop-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--brown);
+  }
+
+  .auth-desktop-brand img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--brown);
+  }
+
+  .auth-desktop-brand-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--brown);
+  }
+
+  .auth-desktop-divider {
+    width: 1px;
+    height: 24px;
+    background-color: var(--border);
+    margin: 0 4px;
+  }
+
+  .auth-desktop-page-label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .auth-desktop-back {
+    color: var(--burgundy);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .auth-desktop-back:hover {
+    text-decoration: underline;
+  }
+
+  .auth-stage {
+    flex: 1;
+    width: 100%;
+    background-image:
+      linear-gradient(95deg, rgba(46, 17, 24, 0.78) 0%, rgba(46, 17, 24, 0.56) 52%, rgba(46, 17, 24, 0.36) 100%),
+      url('../images/auth-wallpaper.jpg');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+  }
+
+  .auth-stage-inner {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 48px 28px;
+    display: grid;
+    grid-template-columns: 1fr 430px;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .auth-hero-copy {
+    display: block;
+    color: #FFFDF8;
+    max-width: 500px;
+  }
+
+  .auth-hero-eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .auth-hero-copy h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.5rem;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    color: #FFFDF8;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .auth-hero-copy p {
+    font-size: 1.02rem;
+    line-height: 1.6;
+    color: rgba(255, 253, 248, 0.92);
+    margin-bottom: 24px;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .auth-hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .auth-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 253, 248, 0.16);
+    border: 1px solid rgba(255, 253, 248, 0.28);
+    backdrop-filter: blur(6px);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #FFFDF8;
+  }
+
+  .auth-stage .auth-wrapper {
+    width: 100%;
+    max-width: 430px;
+    min-height: auto;
+    margin: 0 0 0 auto;
+    border-radius: 20px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+    background-color: var(--surface);
+  }
+
+  .auth-stage .auth-header,
+  .auth-stage .cookie-banner,
+  .auth-stage .auth-footer {
+    display: none;
+  }
+
+  .auth-stage .auth-content {
+    padding: 28px 30px 26px;
+  }
+
+  .auth-desktop-footer {
+    display: block;
+    width: 100%;
+    background-color: var(--brown);
+    color: #FFFDF8;
+    text-align: center;
+    padding: 18px 24px;
+    font-size: 0.84rem;
+  }
+
+  .auth-desktop-footer strong {
+    letter-spacing: 0.08em;
+    margin-right: 10px;
+  }
 }
 
 .topbar,
@@ -457,9 +652,6 @@ body.auth-page {
   text-decoration: none;
 }
 
-/* ==========================================
-   PROFILE & CARDS
-   ========================================== */
 .profile-hero {
   background: linear-gradient(135deg, var(--brown), var(--dark-brown));
   color: var(--white);
@@ -542,9 +734,6 @@ body.auth-page {
   text-decoration: none;
 }
 
-/* ==========================================
-   SCALLOPED FOOTER
-   ========================================== */
 .scallop-footer,
 .auth-footer {
   position: relative;
@@ -583,9 +772,7 @@ body.auth-page {
   color: rgba(255, 255, 255, 0.8);
 }
 
-/* ==========================================
-   SLIDE-OUT SIDEBAR DRAWER
-   ========================================== */
+
 .sidebar-backdrop {
   position: fixed;
   inset: 0;
@@ -726,4 +913,36 @@ body.auth-page {
     margin-left: auto;
     margin-right: auto;
   }
+}
+
+/* Locked / Read-Only Inputs */
+.input-locked-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-locked-wrap .input-lock-icon {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: #6B5B53;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.input-locked-wrap .input-control {
+  padding-left: 42px;
+  background-color: #F2E2C9;
+  border: 1px solid #DFCEB8;
+  color: #4A3832;
+  cursor: not-allowed;
+}
+
+.field-helper {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  color: var(--muted);
 }

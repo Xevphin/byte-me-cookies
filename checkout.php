@@ -4,6 +4,7 @@
  * inserting into ORDER + ORDER_ITEM and decrementing COOKIE.stock_qty.
  */
 require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/config/locations.php';
 require_member(); // Guests are redirected to auth/login.php?next=checkout.php
 
 if (empty($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
@@ -283,6 +284,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $deliveryFeeIfDelivery = ($subtotal < 20.00) ? 3.00 : 0.00;
 $initialFee            = ($deliveryMethod === 'Delivery') ? $deliveryFeeIfDelivery : 0.00;
 $initialTotal          = $subtotal + $initialFee;
+$nextSessionText       = format_session(next_baking_session());
 
 $pageTitle = 'Checkout';
 $extraCss  = 'assets/css/checkout.css';
@@ -292,7 +294,7 @@ require __DIR__ . '/includes/store_head.php';
 <section class="section">
   <a href="cart.php" class="back-link">&larr; Back to Cart</a>
   <h1 class="page-title">Checkout</h1>
-  <p class="section-sub">Next baking session: <?= e(format_session(next_baking_session())) ?></p>
+  <p class="section-sub">Next baking session: <?= e($nextSessionText) ?></p>
 
   <?php foreach ($errors as $err): ?>
     <div class="alert alert-error"><?= e($err) ?></div>
@@ -309,18 +311,43 @@ require __DIR__ . '/includes/store_head.php';
         <div class="radio-grid">
           <label class="radio-option">
             <input type="radio" name="delivery_method" value="Pickup" <?= $deliveryMethod === 'Pickup' ? 'checked' : '' ?>>
+            <span class="radio-option-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/>
+              </svg>
+            </span>
             <div>
               <strong>Campus Carting Pickup</strong>
-              <small>Collect at our UNIMAS stall · RM0.00</small>
+              <small>Collect at our UNIMAS stall &middot; RM0.00</small>
             </div>
           </label>
           <label class="radio-option">
             <input type="radio" name="delivery_method" value="Delivery" <?= $deliveryMethod === 'Delivery' ? 'checked' : '' ?>>
+            <span class="radio-option-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
+              </svg>
+            </span>
             <div>
               <strong>Campus Runner Delivery</strong>
               <small><?= $deliveryFeeIfDelivery > 0 ? 'RM3.00 (Free from RM20)' : 'FREE (Order RM20+)' ?></small>
             </div>
           </label>
+        </div>
+
+        <!-- Expected Pickup / Delivery Window -->
+        <div class="expected-eta-box">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#7B2D3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <div>
+            <strong id="expected-eta-title"><?= $deliveryMethod === 'Delivery' ? 'Expected Campus Runner Delivery' : 'Expected Stall Pick-up' ?></strong>
+            <span id="expected-eta-text">
+              <?= $deliveryMethod === 'Delivery'
+                ? e($nextSessionText) . ' (estimated arrival between 2:00 PM – 5:00 PM)'
+                : e($nextSessionText) . ' at Campus Carting Stall (UNIMAS)' ?>
+            </span>
+          </div>
         </div>
 
         <div class="form-group" style="margin-top: 14px;">
@@ -332,13 +359,14 @@ require __DIR__ . '/includes/store_head.php';
         <div id="delivery-fields" class="<?= $deliveryMethod === 'Delivery' ? '' : 'is-hidden' ?>">
           <div class="form-group" style="margin-top: 12px;">
             <label for="delivery_location">Delivery Location (Kolej / Faculty) <span class="req-star">*</span></label>
-            <input type="text" id="delivery_location" name="delivery_location" class="input-control"
-                   maxlength="200" placeholder="e.g. Kolej Rafflesia Block B / FCSIT" value="<?= e($deliveryLocation) ?>">
+            <select id="delivery_location" name="delivery_location" class="input-control">
+              <?= render_campus_options($deliveryLocation, 'Select your UNIMAS Kolej or Faculty') ?>
+            </select>
           </div>
           <div class="form-group" style="margin-top: 12px;">
             <label for="runner_note">Note for Campus Runner (Optional)</label>
             <input type="text" id="runner_note" name="runner_note" class="input-control"
-                   maxlength="255" placeholder="e.g. Call when at lobby" value="<?= e($runnerNote) ?>">
+                   maxlength="255" placeholder="e.g. Call when at lobby / Block B" value="<?= e($runnerNote) ?>">
           </div>
         </div>
       </div>
@@ -363,6 +391,13 @@ require __DIR__ . '/includes/store_head.php';
           </label>
         </div>
 
+        <div id="runner-cash-note" class="runner-cash-note <?= $deliveryMethod === 'Delivery' ? '' : 'is-hidden' ?>">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span>Cash is available only for pick-up at Campus Carting Stalls.</span>
+        </div>
+
         <div id="duitnow-fields" class="<?= $paymentMethod === 'DuitNow QR' ? '' : 'is-hidden' ?>">
           <div class="qr-box">
             <?php if (file_exists(__DIR__ . '/assets/images/duitnow-qr.svg')): ?>
@@ -380,10 +415,18 @@ require __DIR__ . '/includes/store_head.php';
                    maxlength="100" placeholder="e.g. DN2026120512345" value="<?= e($paymentRef) ?>">
           </div>
 
-          <div class="form-group" style="margin-top: 12px;">
-            <label for="receipt">Upload Payment Receipt (JPG, PNG, WEBP, or PDF · max 5 MB) <span class="req-star">*</span></label>
-            <input type="file" id="receipt" name="receipt" class="input-control"
-                   accept=".jpg,.jpeg,.png,.webp,.pdf">
+          <div class="form-group" style="margin-top: 14px;">
+            <label for="receipt">Payment Receipt <span class="req-star">*</span></label>
+            <div class="receipt-dropzone" id="receipt-dropzone">
+              <input type="file" id="receipt" name="receipt" accept=".jpg,.jpeg,.png,.webp,.pdf">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7B2D3A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span class="receipt-dropzone-title">Upload receipt image</span>
+              <span class="receipt-dropzone-sub">JPG, PNG, WEBP or PDF, max 5 MB</span>
+              <span class="receipt-dropzone-file is-hidden" id="receipt-file-name"></span>
+              <img class="receipt-dropzone-preview is-hidden" id="receipt-preview" src="" alt="Receipt preview">
+            </div>
           </div>
         </div>
       </div>
@@ -415,7 +458,7 @@ require __DIR__ . '/includes/store_head.php';
         <span id="summary-total"><?= e(money($initialTotal)) ?></span>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-lg">Place Order</button>
+      <button type="submit" id="place-order-btn" class="btn btn-primary btn-lg">Place Order</button>
       <p class="muted small cart-next-bake">
         Ordering as <strong><?= e($member['full_name']) ?></strong> (<?= e($member['email']) ?>)
       </p>
@@ -427,6 +470,7 @@ require __DIR__ . '/includes/store_head.php';
   (function () {
     const subtotal = <?= json_encode($subtotal) ?>;
     const deliveryFeeIfDelivery = <?= json_encode($deliveryFeeIfDelivery) ?>;
+    const nextSessionText = <?= json_encode($nextSessionText) ?>;
 
     const deliveryRadios = document.querySelectorAll('input[name="delivery_method"]');
     const paymentRadios  = document.querySelectorAll('input[name="payment_method"]');
@@ -434,12 +478,18 @@ require __DIR__ . '/includes/store_head.php';
     const deliveryInput  = document.getElementById('delivery_location');
     const cashOption     = document.getElementById('cash-option');
     const cashRadio      = cashOption.querySelector('input');
+    const runnerCashNote = document.getElementById('runner-cash-note');
+    const etaTitle       = document.getElementById('expected-eta-title');
+    const etaText        = document.getElementById('expected-eta-text');
     const duitnowRadio   = document.querySelector('input[name="payment_method"][value="DuitNow QR"]');
     const duitnowFields  = document.getElementById('duitnow-fields');
     const feeEl          = document.getElementById('summary-fee');
     const totalEl        = document.getElementById('summary-total');
     const paymentRefInput = document.getElementById('payment_ref');
     const receiptInput    = document.getElementById('receipt');
+    const dropzone        = document.getElementById('receipt-dropzone');
+    const fileNameBadge   = document.getElementById('receipt-file-name');
+    const filePreviewImg  = document.getElementById('receipt-preview');
     const rm = (n) => 'RM' + Number(n).toFixed(2);
 
     function syncCheckoutUI() {
@@ -447,8 +497,13 @@ require __DIR__ . '/includes/store_head.php';
       deliveryFields.classList.toggle('is-hidden', !isDelivery);
       deliveryInput.required = isDelivery;
 
-      // Cash at Stall is only allowed for Pickup
+      etaTitle.textContent = isDelivery ? 'Expected Campus Runner Delivery' : 'Expected Stall Pick-up';
+      etaText.textContent  = isDelivery
+        ? nextSessionText + ' (estimated arrival between 2:00 PM – 5:00 PM)'
+        : nextSessionText + ' at Campus Carting Stall (UNIMAS)';
+
       cashOption.classList.toggle('is-hidden', isDelivery);
+      runnerCashNote.classList.toggle('is-hidden', !isDelivery);
       if (isDelivery && cashRadio.checked) {
         duitnowRadio.checked = true;
       }
@@ -462,11 +517,59 @@ require __DIR__ . '/includes/store_head.php';
       feeEl.textContent   = rm(fee);
       totalEl.textContent = rm(subtotal + fee);
     }
-      
+
+    function updateReceiptPreview() {
+      const file = receiptInput.files && receiptInput.files[0];
+      if (!file) {
+        fileNameBadge.classList.add('is-hidden');
+        filePreviewImg.classList.add('is-hidden');
+        return;
+      }
+      fileNameBadge.textContent = file.name;
+      fileNameBadge.classList.remove('is-hidden');
+
+      if (file.type && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          filePreviewImg.src = ev.target.result;
+          filePreviewImg.classList.remove('is-hidden');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        filePreviewImg.classList.add('is-hidden');
+      }
+    }
+
+    receiptInput.addEventListener('change', updateReceiptPreview);
+    ['dragenter', 'dragover'].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('is-dragover'); });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      dropzone.addEventListener(evt, () => { dropzone.classList.remove('is-dragover'); });
+    });
 
     deliveryRadios.forEach((r) => r.addEventListener('change', syncCheckoutUI));
     paymentRadios.forEach((r) => r.addEventListener('change', syncCheckoutUI));
     syncCheckoutUI();
+
+    const checkoutForm = document.getElementById('checkout-form');
+    const placeOrderBtn = document.getElementById('place-order-btn');
+    if (checkoutForm && placeOrderBtn) {
+      checkoutForm.addEventListener('submit', function (e) {
+        if (placeOrderBtn.disabled) {
+          e.preventDefault();
+          return;
+        }
+        placeOrderBtn.disabled = true;
+        placeOrderBtn.classList.add('is-loading');
+        placeOrderBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span> Placing order...';
+      });
+      window.addEventListener('pageshow', function () {
+        placeOrderBtn.disabled = false;
+        placeOrderBtn.classList.remove('is-loading');
+        placeOrderBtn.textContent = 'Place Order';
+      });
+    }
   })();
 </script>
 

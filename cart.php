@@ -257,8 +257,8 @@ require __DIR__ . '/includes/store_head.php';
           <span><?= e(money($subtotal)) ?></span>
         </div>
 
-        <a href="checkout.php" class="btn btn-primary btn-lg">
-          <?= is_logged_in() ? 'Proceed to Checkout' : 'Log in &amp; Checkout' ?>
+        <a href="<?= is_logged_in() ? 'checkout.php' : 'auth/register.php?next=checkout.php' ?>" class="btn btn-primary btn-lg">
+          <?= is_logged_in() ? 'Proceed to Checkout' : 'Register &amp; Checkout' ?>
         </a>
         <p class="muted small cart-next-bake">
           Next bake: <?= e(format_session(next_baking_session())) ?>

@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/config/locations.php';
 
 if (!isset($_SESSION['user_id'])) {
     header('Location: auth/login.php');
@@ -21,30 +22,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'update_profile') {
         $fullName = trim($_POST['full_name'] ?? '');
-        $email = trim($_POST['email'] ?? '');
         $phone = trim($_POST['phone'] ?? '');
         $campus = trim($_POST['delivery_address'] ?? '');
 
-        if ($fullName === '' || $email === '') {
-            $errors[] = 'Full name and email are required.';
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Please enter a valid email address.';
+        if ($fullName === '') {
+            $errors[] = 'Full name is required.';
         }
 
         if (empty($errors)) {
             try {
+                // Username and Email are locked and excluded from UPDATE
                 $stmt = $conn->prepare(
-                    'UPDATE `USER` SET `full_name` = ?, `email` = ?, `phone` = ?, `campus` = ? WHERE `user_id` = ?'
+                    'UPDATE `USER` SET `full_name` = ?, `phone` = ?, `campus` = ? WHERE `user_id` = ?'
                 );
-                $stmt->bind_param('ssssi', $fullName, $email, $phone, $campus, $userId);
+                $stmt->bind_param('sssi', $fullName, $phone, $campus, $userId);
                 $stmt->execute();
                 $stmt->close();
 
                 $_SESSION['full_name'] = $fullName;
-                $_SESSION['email'] = $email;
                 $successMessage = 'Profile updated successfully.';
             } catch (mysqli_sql_exception $e) {
-                $errors[] = 'Unable to update profile. That email may already be in use.';
+                $errors[] = 'Unable to update profile right now. Please try again.';
             }
         }
     } elseif ($action === 'change_password') {
@@ -82,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$username = '';
 $fullName = '';
 $email = '';
 $phone = '';
@@ -89,11 +88,11 @@ $deliveryAddress = '';
 $role = 'member';
 
 $stmt = $conn->prepare(
-    'SELECT `full_name`, `email`, `phone`, `campus`, `role` FROM `USER` WHERE `user_id` = ? LIMIT 1'
+    'SELECT `username`, `full_name`, `email`, `phone`, `campus`, `role` FROM `USER` WHERE `user_id` = ? LIMIT 1'
 );
 $stmt->bind_param('i', $userId);
 $stmt->execute();
-$stmt->bind_result($fullName, $email, $phone, $deliveryAddress, $role);
+$stmt->bind_result($username, $fullName, $email, $phone, $deliveryAddress, $role);
 $stmt->fetch();
 $stmt->close();
 
@@ -103,7 +102,6 @@ $initials = strtoupper(
     substr($nameParts[0] ?? 'B', 0, 1) . (isset($nameParts[1]) ? substr($nameParts[1], 0, 1) : substr($nameParts[0] ?? 'M', 1, 1))
 );
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -111,7 +109,7 @@ $initials = strtoupper(
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Member Profile - Byte Me Cookies</title>
   <link rel="stylesheet" href="assets/css/fonts.css">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
   <link rel="stylesheet" href="assets/css/storefront.css">
 </head>
 <body class="app-body store">
@@ -122,7 +120,7 @@ $initials = strtoupper(
       <div class="profile-avatar"><?php echo htmlspecialchars($initials, ENT_QUOTES, 'UTF-8'); ?></div>
       <div class="profile-hero-info">
         <h1><?php echo htmlspecialchars((string) $fullName !== '' ? (string) $fullName : 'Member', ENT_QUOTES, 'UTF-8'); ?></h1>
-        <p><?php echo htmlspecialchars(ucfirst((string) $role), ENT_QUOTES, 'UTF-8'); ?> Member</p>
+        <p>@<?php echo htmlspecialchars((string) $username, ENT_QUOTES, 'UTF-8'); ?> &middot; <?php echo htmlspecialchars(ucfirst((string) $role), ENT_QUOTES, 'UTF-8'); ?> Member</p>
       </div>
     </section>
 
@@ -130,7 +128,7 @@ $initials = strtoupper(
       <span class="status-icon">&#128293;</span>
       <div class="status-copy">
         <strong>Account ready &middot; <?php echo htmlspecialchars(ucfirst((string) $role), ENT_QUOTES, 'UTF-8'); ?></strong>
-        <a href="orders.php">View order history &rarr;</a>
+        <a href="my-orders.php">View order history &rarr;</a>
       </div>
     </div>
 
@@ -149,15 +147,39 @@ $initials = strtoupper(
         <input type="hidden" name="action" value="update_profile">
 
         <div class="form-group">
-          <label for="email">Email <span class="req-star">*</span></label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            class="input-control"
-            value="<?php echo htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8'); ?>"
-            required
-          >
+          <label for="username">Username</label>
+          <div class="input-locked-wrap">
+            <svg class="input-lock-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input
+              id="username"
+              type="text"
+              class="input-control"
+              value="<?php echo htmlspecialchars((string) $username, ENT_QUOTES, 'UTF-8'); ?>"
+              readonly
+              aria-readonly="true"
+            >
+          </div>
+          <small class="field-helper">Username cannot be changed</small>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <div class="input-locked-wrap">
+            <svg class="input-lock-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input
+              id="email"
+              type="email"
+              class="input-control"
+              value="<?php echo htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8'); ?>"
+              readonly
+              aria-readonly="true"
+            >
+          </div>
+          <small class="field-helper">Email cannot be changed</small>
         </div>
 
         <div class="form-group">
@@ -173,7 +195,7 @@ $initials = strtoupper(
         </div>
 
         <div class="form-group">
-          <label for="phone">Phone number <span class="req-star">*</span></label>
+          <label for="phone">Phone number</label>
           <input
             id="phone"
             name="phone"
@@ -185,12 +207,9 @@ $initials = strtoupper(
 
         <div class="form-group">
           <label for="delivery_address">Default delivery location / Campus</label>
-          <textarea
-            id="delivery_address"
-            name="delivery_address"
-            rows="3"
-            class="input-control textarea-control"
-          ><?php echo htmlspecialchars((string) $deliveryAddress, ENT_QUOTES, 'UTF-8'); ?></textarea>
+          <select id="delivery_address" name="delivery_address" class="input-control">
+            <?php echo render_campus_options((string) $deliveryAddress, 'Select your Kolej or Faculty'); ?>
+          </select>
         </div>
 
         <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -205,36 +224,20 @@ $initials = strtoupper(
 
         <div class="form-group">
           <label for="current_password">Current password <span class="req-star">*</span></label>
-          <input
-            id="current_password"
-            name="current_password"
-            type="password"
-            class="input-control"
-            required
-          >
+          <input id="current_password" name="current_password" type="password" class="input-control" required>
         </div>
 
         <div class="form-group">
           <label for="new_password">New password <span class="req-star">*</span></label>
-          <input
-            id="new_password"
-            name="new_password"
-            type="password"
-            class="input-control"
-            placeholder="6–8 chars, 1 uppercase, 1 number, 1 special char, no spaces"
-            required
-          >
+          <input id="new_password" name="new_password" type="password" class="input-control"
+                 placeholder="6–8 chars, 1 uppercase, 1 number, 1 special char, no spaces"
+                 minlength="6" maxlength="8" required>
         </div>
 
         <div class="form-group">
           <label for="confirm_password">Confirm new password <span class="req-star">*</span></label>
-          <input
-            id="confirm_password"
-            name="confirm_password"
-            type="password"
-            class="input-control"
-            required
-          >
+          <input id="confirm_password" name="confirm_password" type="password" class="input-control"
+                 minlength="6" maxlength="8" required>
         </div>
 
         <button type="submit" class="btn btn-outline">Update Password</button>

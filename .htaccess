@@ -1,0 +1,7 @@
+# Prevent directory listing (directory traversal / info disclosure)
+Options -Indexes
+
+# Block direct web access to dotfiles (.env, .git, .htaccess)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
