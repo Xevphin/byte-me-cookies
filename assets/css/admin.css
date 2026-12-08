@@ -368,6 +368,13 @@ body.admin-body {
 .badge-ready { background-color: var(--soft-teal); color: var(--success-text); }
 .badge-collected { background-color: var(--soft-green); color: var(--sage-text); }
 
+/* Responsive (UI-01) */
+@media (max-width: 900px) {
+  .admin-layout { flex-direction: column; }
+  .admin-sidebar { width: 100%; }
+  .dashboard-split { grid-template-columns: 1fr; }
+}
+
 /* Sidebar Logo Disc, Teal ADMIN Pill & Search Icon */
 .admin-logo-disc {
   width: 52px;
@@ -497,6 +504,14 @@ body.admin-body {
   text-decoration: none;
 }
 .btn-sage:hover { opacity: 0.9; }
+
+@media (max-width: 900px) {
+  .dashboard-mid-split { grid-template-columns: 1fr; }
+}
+
+/* Keep sidebar title on 1 line */
+.admin-sidebar { width: 256px; }
+.admin-brand-title { white-space: nowrap; font-size: 0.96rem; }
 
 /* Working Notification Bell & Dropdown */
 .admin-notif-wrap { position: relative; }

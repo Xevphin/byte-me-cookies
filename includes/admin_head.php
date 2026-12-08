@@ -91,12 +91,12 @@ if (isset($conn) && $conn instanceof mysqli) {
 
     <!-- Main Content Area -->
     <main class="admin-main">
-    <header class="admin-topbar">
-                <div>
-                    <h1 class="admin-page-title"><?= htmlspecialchars($page_title ?? 'Dashboard') ?></h1>
-                    <p class="admin-page-subtitle"><?= htmlspecialchars($page_subtitle ?? '') ?></p>
-                </div>
-                <div class="admin-topbar-right">
+        <header class="admin-topbar">
+            <div>
+                <h1 class="admin-page-title"><?= htmlspecialchars($page_title ?? 'Dashboard') ?></h1>
+                <p class="admin-page-subtitle"><?= htmlspecialchars($page_subtitle ?? '') ?></p>
+            </div>
+            <div class="admin-topbar-right">
                 <?php if (!empty($topbar_action_html)): ?>
                     <?= $topbar_action_html ?>
                 <?php endif; ?>

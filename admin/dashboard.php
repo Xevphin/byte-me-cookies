@@ -1,7 +1,4 @@
 <?php
-// Comment out admin_check.php temporarily ONLY while testing UI without logging in,
-// then uncomment before committing!
-// require_once __DIR__ . '/../config/admin_check.php';
 require_once __DIR__ . '/../config/admin_check.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/functions.php';
