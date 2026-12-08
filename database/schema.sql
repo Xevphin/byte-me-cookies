@@ -70,7 +70,9 @@ CREATE TABLE `BANNER` (
     `subtitle` VARCHAR(255) DEFAULT '',
     `image_path` VARCHAR(255) DEFAULT 'assets/images/three-cookies.png',
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
-    `display_order` INT NOT NULL DEFAULT 1
+    `display_order` INT NOT NULL DEFAULT 1,
+    `start_date` DATE DEFAULT NULL,
+    `end_date` DATE DEFAULT NULL
 ) ENGINE=InnoDB;
 
 -- ==========================================
@@ -78,8 +80,8 @@ CREATE TABLE `BANNER` (
 -- Password for both test accounts: password (matches bcrypt hash below)
 -- ==========================================
 INSERT INTO `USER` (`username`, `email`, `password_hash`, `full_name`, `phone`, `campus`, `role`) VALUES
-('admin_bmc', 'admin@bytemecookies.my', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Byte Me Baker Admin', '012-3456789', 'FCSIT UNIMAS', 'admin'),
-('rahim_test', 'rahim@student.unimas.my', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Abdul Rahim', '011-22334455', 'Kolej Rafflesia, UNIMAS', 'member');
+('admin_bmc', 'admin@bytemecookies.my', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Byte Me Baker Admin', '012-3456789', 'Faculty of Computer Science and Information Technology', 'admin'),
+('rahim_test', 'rahim@student.unimas.my', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Abdul Rahim', '011-22334455', 'Kolej Dahlia', 'member');
 
 INSERT INTO `COOKIE` (`flavour_name`, `category`, `description`, `ingredients`, `unit_price`, `image_path`, `stock_qty`, `status`) VALUES
 ('Classic Sea Salt Choc Chip', 'Chocolate', 'Crispy golden edges with a soft, gooey dark chocolate center and flaky sea salt. Contains: gluten, dairy, egg.', 'Wheat flour, unsalted butter, brown sugar, dark chocolate chunks, egg, sea salt', 6.50, 'assets/images/cookies/classic-sea-salt-choc-chip.webp', 30, 'Available'),
@@ -89,6 +91,6 @@ INSERT INTO `COOKIE` (`flavour_name`, `category`, `description`, `ingredients`, 
 ('Brown Butter Walnut', 'Nutty', 'Toasted brown butter dough packed with roasted walnuts and caramelized pecan notes. Contains: gluten, dairy, egg, tree nuts.', 'Browned butter, roasted walnuts, brown sugar, wheat flour, egg, vanilla extract', 8.50, 'assets/images/cookies/brown-butter-walnut.webp', 18, 'Available'),
 ('Pandan Gula Melaka', 'Local Fusion', 'Fragrant pandan cookie topped with gula melaka chunks and toasted coconut flakes. Contains: gluten, dairy, egg.', 'Pandan extract, gula melaka, toasted coconut, unsalted butter, wheat flour, egg', 8.00, 'assets/images/cookies/pandan-gula-melaka.webp', 22, 'Available');
 
-INSERT INTO `BANNER` (`title`, `subtitle`, `image_path`, `is_active`, `display_order`) VALUES
-('Fresh Batch Fridays at UNIMAS!', 'Order before 2:00 PM for warm evening pickup at FCSIT.', 'assets/images/three-cookies.png', 1, 1),
-('Exam Week Fuel Bundle', 'Buy any 4 cookies and get free campus delivery to your Kolej!', 'assets/images/cookies/pandan-gula-melaka.webp', 1, 2);
+INSERT INTO `BANNER` (`title`, `subtitle`, `image_path`, `is_active`, `display_order`, `start_date`, `end_date`) VALUES
+('Fresh Batch Fridays at UNIMAS!', 'Order before 2:00 PM for warm evening pickup at FCSIT.', 'assets/images/three-cookies.png', 1, 1, '2026-11-20', '2026-12-31'),
+('Exam Week Fuel Bundle', 'Buy any 4 cookies and get free campus delivery to your Kolej!', 'assets/images/cookies/pandan-gula-melaka.webp', 1, 2, '2026-11-01', '2026-12-31');

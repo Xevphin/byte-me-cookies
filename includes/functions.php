@@ -137,10 +137,21 @@ function cookie_theme(?string $imagePath): array
 
 function next_baking_session(?DateTimeImmutable $from = null): DateTimeImmutable
 {
+    $cfgFile = __DIR__ . '/../config/baking_session.json';
+    if ($from === null && is_file($cfgFile)) {
+        $data = json_decode((string) file_get_contents($cfgFile), true);
+        if (!empty($data['datetime'])) {
+            try {
+                return new DateTimeImmutable($data['datetime']);
+            } catch (Exception $e) {
+                // fall back to default Saturday logic
+            }
+        }
+    }
+
     $now = $from ?? new DateTimeImmutable('now');
     $saturday = $now->modify('saturday this week')->setTime(14, 0);
 
-    // If this Saturday's session has already ended, use next Saturday.
     if ($saturday->setTime(17, 0) < $now) {
         $saturday = $saturday->modify('+7 days');
     }
@@ -150,7 +161,8 @@ function next_baking_session(?DateTimeImmutable $from = null): DateTimeImmutable
 /** e.g. "Sat, 28 Nov 2026 · 2:00 – 5:00 PM" */
 function format_session(DateTimeInterface $start): string
 {
-    return $start->format('D, j M Y') . ' · 2:00 – 5:00 PM';
+    $end = DateTimeImmutable::createFromInterface($start)->modify('+3 hours');
+    return $start->format('D, j M Y · g:i') . ' – ' . $end->format('g:i A');
 }
 
 /* ---------------- Order tracking ----------------

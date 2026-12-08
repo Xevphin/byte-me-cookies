@@ -1,28 +1,43 @@
 <?php
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/locations.php';
 
 $errors = [];
 $success = "";
 
+$username = "";
 $full_name = "";
 $email = "";
 $phone = "";
 $campus = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $username = trim($_POST["username"] ?? "");
     $full_name = trim($_POST["full_name"] ?? "");
     $email = trim($_POST["email"] ?? "");
     $phone = trim($_POST["phone"] ?? "");
-    $campus = trim($_POST["campus"] ?? $_POST["delivery_address"] ?? "");
+    $campus = trim($_POST["campus"] ?? "");
     $password = $_POST["password"] ?? "";
     $confirm_password = $_POST["confirm_password"] ?? "";
 
-    if ($full_name === "" || $email === "" || $password === "" || $confirm_password === "") {
+    if ($username === "" || $full_name === "" || $email === "" || $password === "" || $confirm_password === "") {
         $errors[] = "Please fill in all required fields.";
+    }
+
+    if ($username !== "" && !preg_match('/^[A-Za-z0-9._]{3,30}$/', $username)) {
+        $errors[] = "Username must be 3–30 characters (letters, numbers, dots, or underscores only).";
+    }
+
+    if ($full_name !== "" && !preg_match('/^[A-Za-z\s]+$/', $full_name)) {
+        $errors[] = "Full name must contain alphabet letters and spaces only.";
     }
 
     if ($email !== "" && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Please enter a valid email address.";
+    }
+
+    if ($campus !== "" && !in_array($campus, unimas_campus_flat_list(), true)) {
+        $errors[] = "Please select a valid UNIMAS Kolej or Faculty.";
     }
 
     // Strict SRS Password Rule: 6–8 chars, 1 uppercase, 1 number, 1 special char, no spaces
@@ -40,20 +55,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     if (empty($errors)) {
-        $check = $conn->prepare("SELECT user_id FROM `USER` WHERE email = ? LIMIT 1");
-        $check->bind_param("s", $email);
-        $check->execute();
-        $result = $check->get_result();
+        $checkUser = $conn->prepare("SELECT user_id FROM `USER` WHERE username = ? LIMIT 1");
+        $checkUser->bind_param("s", $username);
+        $checkUser->execute();
+        if ($checkUser->get_result()->num_rows > 0) {
+            $errors[] = "This username is already taken.";
+        }
+        $checkUser->close();
 
-        if ($result->num_rows > 0) {
+        $checkEmail = $conn->prepare("SELECT user_id FROM `USER` WHERE email = ? LIMIT 1");
+        $checkEmail->bind_param("s", $email);
+        $checkEmail->execute();
+        if ($checkEmail->get_result()->num_rows > 0) {
             $errors[] = "This email is already registered.";
         }
-        $check->close();
+        $checkEmail->close();
     }
 
     if (empty($errors)) {
-        $baseUser = preg_replace('/[^a-zA-Z0-9_]/', '', strstr($email, '@', true)) ?: 'member';
-        $username = substr($baseUser, 0, 15) . '_' . random_int(100, 999);
         $password_hash = password_hash($password, PASSWORD_DEFAULT);
 
         $stmt = $conn->prepare(
@@ -63,8 +82,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt->bind_param("ssssss", $username, $email, $password_hash, $full_name, $phone, $campus);
 
         if ($stmt->execute()) {
-            $success = "Registration successful! You can now log in.";
-            $full_name = $email = $phone = $campus = "";
+            $success = "Registration successful! You can now log in with your username.";
+            $username = $full_name = $email = $phone = $campus = "";
         } else {
             $errors[] = "Registration failed. Please try again.";
         }
@@ -87,11 +106,39 @@ function e($value) {
 
     <title>Register - Byte Me Cookies</title>
 
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=2">
 
 </head>
 
 <body class="auth-page">
+
+<!-- DESKTOP TOPBAR (Shopee-style concept, shown >= 900px) -->
+<header class="auth-desktop-topbar">
+    <div class="auth-desktop-topbar-inner">
+        <a href="../index.php" class="auth-desktop-brand">
+            <img src="../assets/images/byte-me-cookies-logo.png" alt="Byte Me Cookies Logo">
+            <span class="auth-desktop-brand-name">Byte Me Cookies</span>
+            <span class="auth-desktop-divider" aria-hidden="true"></span>
+            <span class="auth-desktop-page-label">Register</span>
+        </a>
+        <a href="../index.php" class="auth-desktop-back">&larr; Back to Storefront</a>
+    </div>
+</header>
+
+<div class="auth-stage">
+<div class="auth-stage-inner">
+
+    <!-- DESKTOP LEFT HERO COPY OVER WALLPAPER (shown >= 900px) -->
+    <section class="auth-hero-copy" aria-label="Join Byte Me Cookies">
+        <span class="auth-hero-eyebrow">UNIMAS Campus Bakery</span>
+        <h2>Warm, gooey cookies baked fresh for your study nights.</h2>
+        <p>Create your free member account in seconds to save your Kolej or Faculty location, pre-order every baking session, and download instant PDF receipts.</p>
+        <div class="auth-hero-pills">
+            <span class="auth-hero-pill">6 Signature Flavours</span>
+            <span class="auth-hero-pill">DuitNow QR &amp; Cash at Stall</span>
+            <span class="auth-hero-pill">UNIMAS Student-Run</span>
+        </div>
+    </section>
 
 <div class="auth-wrapper">
 
@@ -193,6 +240,22 @@ function e($value) {
 
         <form method="POST" action="" class="auth-form">
 
+                <!-- USERNAME -->
+            <div class="form-group">
+                <label>
+                    Username <span class="required">*</span>
+                </label>
+                <input
+                    type="text"
+                    name="username"
+                    value="<?= e($username); ?>"
+                    maxlength="30"
+                    autocomplete="username"
+                    placeholder="e.g. aina_bites"
+                    required
+                >
+            </div>
+
             <!-- FULL NAME -->
             <div class="form-group">
 
@@ -205,6 +268,8 @@ function e($value) {
                     name="full_name"
                     value="<?= e($full_name); ?>"
                     maxlength="100"
+                    pattern="[A-Za-z\s]+"
+                    title="Full name must contain alphabet letters and spaces only"
                     autocomplete="name"
                     placeholder="Enter your full name"
                     required
@@ -246,18 +311,14 @@ function e($value) {
                 >
             </div>
 
-            <!-- CAMPUS / DELIVERY LOCATION -->
+                        <!-- CAMPUS / DELIVERY LOCATION -->
             <div class="form-group">
                 <label>
                     Campus / Default Delivery Location
                 </label>
-                <input
-                    type="text"
-                    name="campus"
-                    value="<?= e($campus); ?>"
-                    maxlength="100"
-                    placeholder="e.g. Kolej Rafflesia / FCSIT UNIMAS"
-                >
+                <select name="campus" class="input-control">
+                    <?= render_campus_options($campus, 'Select your Kolej or Faculty'); ?>
+                </select>
             </div>
 
             <!-- PASSWORD -->
@@ -420,6 +481,14 @@ function e($value) {
     </footer>
 
 </div>
+</div>
+</div>
+
+<!-- DESKTOP FOOTER (shown >= 900px) -->
+<footer class="auth-desktop-footer">
+    <strong>BYTE ME COOKIES</strong>
+    <span>Baked fresh at UNIMAS &middot; Group 10, 2026</span>
+</footer>
 
 <!-- PASSWORD VISIBILITY -->
 <script>

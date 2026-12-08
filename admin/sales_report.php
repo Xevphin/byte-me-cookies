@@ -1,51 +1,56 @@
-
 <?php
 require_once __DIR__ . '/../config/admin_check.php';
 require_once __DIR__ . '/../config/db.php';
 
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
-$page_title = "Sales Report";
-$page_subtitle = "Monitor sales performance and generate reports";
-
 function esc($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-function validDate($value) {
-    if (!is_string($value)) return false;
-
-    $date = DateTime::createFromFormat('!Y-m-d', $value);
-
-    return $date && $date->format('Y-m-d') === $value;
+// Month filter (YYYY-MM), defaults to current month
+$selectedMonth = $_GET['month'] ?? date('Y-m');
+if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $selectedMonth)) {
+    $selectedMonth = date('Y-m');
 }
 
-// Default report: current month
-$start = $_GET['start'] ?? date('Y-m-01');
-$end = $_GET['end'] ?? date('Y-m-d');
-
-if (
-    !validDate($start) ||
-    !validDate($end) ||
-    $start > $end ||
-    (new DateTime($start))->diff(new DateTime($end))->days > 366
-) {
-    $start = date('Y-m-01');
-    $end = date('Y-m-d');
-    $filter_error = "Invalid date range. Default dates applied.";
+// View mode: day | week | month | flavour
+$viewMode = $_GET['view'] ?? 'day';
+if (!in_array($viewMode, ['day', 'week', 'month', 'flavour'], true)) {
+    $viewMode = 'day';
 }
 
-$startTime = $start . ' 00:00:00';
-$endTime = (new DateTime($end))
-    ->modify('+1 day')->format('Y-m-d 00:00:00');
+$monthDateObj = DateTime::createFromFormat('!Y-m', $selectedMonth);
+$monthLabel = $monthDateObj->format('F Y');
 
-// Only verified, non-cancelled orders
-$salesCondition = "
-    o.payment_status = 'Verified'
-    AND o.order_status != 'Cancelled'
-";
+$startDateObj = clone $monthDateObj;
+$endDateObj = (clone $monthDateObj)->modify('last day of this month');
+$todayObj = new DateTime('today');
+if ($selectedMonth === date('Y-m') && $todayObj < $endDateObj) {
+    $chartEndObj = clone $todayObj;
+} else {
+    $chartEndObj = clone $endDateObj;
+}
 
-// Total revenue and verified orders
+$startTime = $startDateObj->format('Y-m-01 00:00:00');
+$endTime = (clone $monthDateObj)->modify('first day of next month')->format('Y-m-d 00:00:00');
+
+// Build last 12 months dropdown options (including selectedMonth if older)
+$monthOptions = [];
+$cursor = new DateTime('first day of this month');
+for ($i = 0; $i < 12; $i++) {
+    $key = $cursor->format('Y-m');
+    $monthOptions[$key] = $cursor->format('F Y');
+    $cursor->modify('-1 month');
+}
+if (!isset($monthOptions[$selectedMonth])) {
+    $monthOptions[$selectedMonth] = $monthLabel;
+}
+
+// Verified, non-cancelled orders only (paid orders)
+$salesCondition = "o.payment_status = 'Verified' AND o.order_status != 'Cancelled'";
+
+// 1. Revenue & verified order count for selected month
 $stmt = $conn->prepare("
     SELECT COUNT(*) AS total_orders,
            COALESCE(SUM(o.total_amount), 0) AS revenue
@@ -54,20 +59,14 @@ $stmt = $conn->prepare("
       AND o.created_at >= ?
       AND o.created_at < ?
 ");
-
 $stmt->bind_param("ss", $startTime, $endTime);
 $stmt->execute();
-
 $summary = $stmt->get_result()->fetch_assoc();
 
 $total_orders = (int)$summary['total_orders'];
 $total_revenue = (float)$summary['revenue'];
 
-$average_order = $total_orders > 0
-    ? $total_revenue / $total_orders
-    : 0;
-
-// Total cookies sold
+// 2. Total cookies sold for selected month
 $stmt = $conn->prepare("
     SELECT COALESCE(SUM(oi.quantity), 0) AS total_sold
     FROM `ORDER_ITEM` oi
@@ -76,54 +75,107 @@ $stmt = $conn->prepare("
       AND o.created_at >= ?
       AND o.created_at < ?
 ");
-
 $stmt->bind_param("ss", $startTime, $endTime);
 $stmt->execute();
+$total_cookies = (int)$stmt->get_result()->fetch_assoc()['total_sold'];
 
-$total_cookies = (int)$stmt->get_result()
-    ->fetch_assoc()['total_sold'];
+$unit_cost = 4.20;
+$estimated_cost = $total_cookies * $unit_cost;
+$estimated_profit = $total_revenue - $estimated_cost;
 
-// Daily revenue
-$stmt = $conn->prepare("
-    SELECT DATE(o.created_at) AS sale_date,
-           SUM(o.total_amount) AS revenue
-    FROM `ORDER` o
-    WHERE $salesCondition
-      AND o.created_at >= ?
-      AND o.created_at < ?
-    GROUP BY DATE(o.created_at)
-    ORDER BY sale_date ASC
-");
+// 3. Trend data (By day for selected month, OR By month for last 6 months)
+$trend_labels = [];
+$trend_values = [];
 
-$stmt->bind_param("ss", $startTime, $endTime);
-$stmt->execute();
+if ($viewMode === 'month') {
+    $sixMonthsStartObj = (clone $monthDateObj)->modify('-5 months');
+    $sixStartTime = $sixMonthsStartObj->format('Y-m-01 00:00:00');
 
-$daily_result = $stmt->get_result();
-$daily_map = [];
+    $stmt = $conn->prepare("
+        SELECT DATE_FORMAT(o.created_at, '%Y-%m') AS ym,
+               SUM(o.total_amount) AS revenue
+        FROM `ORDER` o
+        WHERE $salesCondition
+          AND o.created_at >= ?
+          AND o.created_at < ?
+        GROUP BY DATE_FORMAT(o.created_at, '%Y-%m')
+        ORDER BY ym ASC
+    ");
+    $stmt->bind_param("ss", $sixStartTime, $endTime);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    $monthMap = [];
+    while ($row = $res->fetch_assoc()) {
+        $monthMap[$row['ym']] = (float)$row['revenue'];
+    }
 
-while ($row = $daily_result->fetch_assoc()) {
-    $daily_map[$row['sale_date']] = (float)$row['revenue'];
+    $iter = clone $sixMonthsStartObj;
+    for ($i = 0; $i < 6; $i++) {
+        $k = $iter->format('Y-m');
+        $trend_labels[] = $iter->format('M Y');
+        $trend_values[] = $monthMap[$k] ?? 0;
+        $iter->modify('+1 month');
+    }
+} elseif ($viewMode === 'week') {
+    $stmt = $conn->prepare("
+        SELECT FLOOR((DAY(o.created_at) - 1) / 7) + 1 AS week_num,
+               SUM(o.total_amount) AS revenue
+        FROM `ORDER` o
+        WHERE $salesCondition
+          AND o.created_at >= ?
+          AND o.created_at < ?
+        GROUP BY week_num
+        ORDER BY week_num ASC
+    ");
+    $stmt->bind_param("ss", $startTime, $endTime);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    $weekMap = [];
+    while ($row = $res->fetch_assoc()) {
+        $weekMap[(int)$row['week_num']] = (float)$row['revenue'];
+    }
+
+    $daysInMonth = (int)$endDateObj->format('t');
+    $totalWeeks = (int)ceil($daysInMonth / 7);
+    for ($w = 1; $w <= $totalWeeks; $w++) {
+        $wStart = ($w - 1) * 7 + 1;
+        $wEnd = min($daysInMonth, $w * 7);
+        $trend_labels[] = 'Week ' . $w . ' (' . $wStart . '–' . $wEnd . ')';
+        $trend_values[] = $weekMap[$w] ?? 0;
+    }
+} else {
+    $stmt = $conn->prepare("
+        SELECT DATE(o.created_at) AS sale_date,
+               SUM(o.total_amount) AS revenue
+        FROM `ORDER` o
+        WHERE $salesCondition
+          AND o.created_at >= ?
+          AND o.created_at < ?
+        GROUP BY DATE(o.created_at)
+        ORDER BY sale_date ASC
+    ");
+    $stmt->bind_param("ss", $startTime, $endTime);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    $dailyMap = [];
+    while ($row = $res->fetch_assoc()) {
+        $dailyMap[$row['sale_date']] = (float)$row['revenue'];
+    }
+
+    $iter = clone $startDateObj;
+    while ($iter <= $chartEndObj) {
+        $k = $iter->format('Y-m-d');
+        $trend_labels[] = $iter->format('d M');
+        $trend_values[] = $dailyMap[$k] ?? 0;
+        $iter->modify('+1 day');
+    }
 }
 
-// Include dates without sales
-$daily_labels = [];
-$daily_values = [];
-
-$current = new DateTime($start);
-$last = new DateTime($end);
-
-while ($current <= $last) {
-    $key = $current->format('Y-m-d');
-
-    $daily_labels[] = $current->format('d M');
-    $daily_values[] = $daily_map[$key] ?? 0;
-
-    $current->modify('+1 day');
-}
-
-// Sales by cookie flavour
+// 4. Sales by cookie flavour (with image_path for cookie icons)
 $stmt = $conn->prepare("
-    SELECT c.flavour_name,
+    SELECT c.cookie_id,
+           c.flavour_name,
+           c.image_path,
            SUM(oi.quantity) AS sold,
            SUM(oi.quantity * oi.unit_price) AS revenue
     FROM `ORDER_ITEM` oi
@@ -132,800 +184,320 @@ $stmt = $conn->prepare("
     WHERE $salesCondition
       AND o.created_at >= ?
       AND o.created_at < ?
-    GROUP BY c.cookie_id, c.flavour_name
+    GROUP BY c.cookie_id, c.flavour_name, c.image_path
     ORDER BY sold DESC, c.flavour_name ASC
 ");
-
 $stmt->bind_param("ss", $startTime, $endTime);
 $stmt->execute();
+$flavour_sales = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-$flavour_sales = $stmt->get_result()
-    ->fetch_all(MYSQLI_ASSOC);
+$max_flavour_sold = 1;
+$table_total_cookies = 0;
+$table_total_revenue = 0.0;
+$table_total_profit = 0.0;
 
-$flavour_labels = [];
-$flavour_values = [];
+foreach ($flavour_sales as &$f) {
+    $f['sold'] = (int)$f['sold'];
+    $f['revenue'] = (float)$f['revenue'];
+    $f['est_profit'] = $f['revenue'] - ($f['sold'] * $unit_cost);
+    if ($f['sold'] > $max_flavour_sold) {
+        $max_flavour_sold = $f['sold'];
+    }
+    $table_total_cookies += $f['sold'];
+    $table_total_revenue += $f['revenue'];
+    $table_total_profit += $f['est_profit'];
+}
+unset($f);
 
-foreach ($flavour_sales as $flavour) {
-    $flavour_labels[] = $flavour['flavour_name'];
-    $flavour_values[] = (int)$flavour['sold'];
+// 5. Handle Export CSV
+if (isset($_GET['export']) && $_GET['export'] === 'csv') {
+    $filename = 'BMC_Sales_Report_' . $selectedMonth . '.csv';
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    $out = fopen('php://output', 'w');
+    // UTF-8 BOM for Excel compatibility
+    fwrite($out, "\xEF\xBB\xBF");
+
+    fputcsv($out, ['Byte Me Cookies - Sales Report', $monthLabel]);
+    fputcsv($out, ['Paid orders only', 'Generated ' . date('d M Y H:i')]);
+    fputcsv($out, []);
+    fputcsv($out, ['Metric', 'Value']);
+    fputcsv($out, ['Cookies Sold', $total_cookies]);
+    fputcsv($out, ['Revenue (RM)', number_format($total_revenue, 2, '.', '')]);
+    fputcsv($out, ['Cost @ RM4.20 each (RM)', number_format($estimated_cost, 2, '.', '')]);
+    fputcsv($out, ['Estimated Profit (RM)', number_format($estimated_profit, 2, '.', '')]);
+    fputcsv($out, []);
+    fputcsv($out, ['Flavour', 'Cookies', 'Revenue (RM)', 'Est. Profit (RM)']);
+    foreach ($flavour_sales as $row) {
+        fputcsv($out, [
+            $row['flavour_name'],
+            $row['sold'],
+            number_format($row['revenue'], 2, '.', ''),
+            number_format($row['est_profit'], 2, '.', '')
+        ]);
+    }
+    fputcsv($out, [
+        'Total',
+        $table_total_cookies,
+        number_format($table_total_revenue, 2, '.', ''),
+        number_format($table_total_profit, 2, '.', '')
+    ]);
+    fclose($out);
+    exit;
 }
 
-// Current monthly target
-$monthStart = date('Y-m-01 00:00:00');
-$monthEnd = date('Y-m-01 00:00:00', strtotime('first day of next month'));
-
-$stmt = $conn->prepare("
-    SELECT COALESCE(SUM(oi.quantity), 0) AS total
-    FROM `ORDER_ITEM` oi
-    JOIN `ORDER` o ON o.order_id = oi.order_id
-    WHERE $salesCondition
-      AND o.created_at >= ?
-      AND o.created_at < ?
-");
-
-$stmt->bind_param("ss", $monthStart, $monthEnd);
-$stmt->execute();
-
-$monthly_sold = (int)$stmt->get_result()
-    ->fetch_assoc()['total'];
-
+// 6. Monthly target metrics for the selected month
 $target = 500;
 $breakeven = 420;
+$monthly_sold = $total_cookies;
+$progress_pct = min(100, round(($monthly_sold / $target) * 100, 1));
+$need_breakeven = max(0, $breakeven - $monthly_sold);
+$need_target = max(0, $target - $monthly_sold);
 
-$progress = round(($monthly_sold / $target) * 100);
-
-$chart_progress = min(100, $progress);
+$page_title = "Sales Report";
+$page_subtitle = "Paid orders only · " . $monthLabel;
+$csvUrl = 'sales_report.php?month=' . urlencode($selectedMonth) . '&view=' . urlencode($viewMode) . '&export=csv';
+$topbar_action_html =
+    '<button type="button" class="btn-topbar-outline" onclick="window.print()">Print</button>' .
+    '<a href="' . esc($csvUrl) . '" class="btn-topbar-primary">Export CSV</a>';
 
 include __DIR__ . '/../includes/admin_head.php';
 ?>
 
-<style>
-.report-toolbar {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-}
+<!-- Filter Bar: Month Selector + By day / By month / By flavour -->
+<form method="GET" class="report-filter-bar" id="reportFilterForm">
+    <input type="hidden" name="view" value="<?= esc($viewMode) ?>">
 
-.report-filters {
-    display: flex;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.report-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.report-field label {
-    font-size: .82rem;
-    font-weight: 700;
-}
-
-.report-input {
-    padding: 10px 12px;
-    border: 1px solid #d9cfbd;
-    border-radius: 9px;
-    background: white;
-    font: inherit;
-}
-
-.report-btn {
-    padding: 10px 16px;
-    border: none;
-    border-radius: 9px;
-    background: #692536;
-    color: white;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-}
-
-.report-btn:hover {
-    opacity: .85;
-}
-
-.report-btn-teal {
-    background: var(--teal, #347e76);
-}
-
-.report-btn-light {
-    background: #eee5d6;
-    color: #692536;
-}
-
-.report-charts {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 18px;
-}
-
-.report-charts > * {
-    min-width: 0;
-}
-
-.chart-container {
-    position: relative;
-    width: 100%;
-    height: 320px;
-}
-
-.report-note {
-    color: var(--muted, #75665c);
-    font-size: .8rem;
-    margin-top: 10px;
-}
-
-.report-alert {
-    background: #f4e2a8;
-    color: #79571b;
-    padding: 14px;
-    border-radius: 9px;
-    margin-bottom: 16px;
-}
-
-@media (max-width: 900px) {
-    .report-charts {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media print {
-    .admin-sidebar,
-    .admin-topbar-right,
-    .report-toolbar {
-        display: none !important;
-    }
-
-    .admin-main {
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    .admin-layout {
-        display: block !important;
-    }
-
-    .admin-card,
-    .kpi-card {
-        break-inside: avoid;
-    }
-}
-</style>
-
-<?php if (!empty($filter_error)): ?>
-    <div class="report-alert">
-        <?= esc($filter_error) ?>
-    </div>
-<?php endif; ?>
-
-<!-- Date filter and PDF button -->
-
-<section class="admin-card">
-
-    <div class="report-toolbar">
-
-        <form method="GET" class="report-filters">
-
-            <div class="report-field">
-                <label for="start">From Date</label>
-                <input type="date"
-                       class="report-input"
-                       id="start"
-                       name="start"
-                       required
-                       value="<?= esc($start) ?>">
-            </div>
-
-            <div class="report-field">
-                <label for="end">To Date</label>
-                <input type="date"
-                       class="report-input"
-                       id="end"
-                       name="end"
-                       required
-                       value="<?= esc($end) ?>">
-            </div>
-
-            <button class="report-btn report-btn-teal"
-                    type="submit">
-                Filter
-            </button>
-
-            <a class="report-btn report-btn-light"
-               href="sales_report.php">
-                Reset
-            </a>
-
-        </form>
-
-        <button class="report-btn"
-                onclick="exportPDF()">
-            ↓ Export PDF
-        </button>
-
+    <div class="report-month-pill">
+        <svg class="report-month-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <select name="month"
+                class="report-month-select"
+                aria-label="Select month"
+                onchange="document.getElementById('reportFilterForm').submit()">
+            <?php foreach ($monthOptions as $val => $label): ?>
+                <option value="<?= esc($val) ?>" <?= $val === $selectedMonth ? 'selected' : '' ?>>
+                    <?= esc($label) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <svg class="report-month-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+        </svg>
     </div>
 
+    <div class="report-view-tabs" role="tablist" aria-label="Report view">
+        <a href="sales_report.php?month=<?= urlencode($selectedMonth) ?>&view=day"
+           class="report-view-tab <?= $viewMode === 'day' ? 'is-active' : '' ?>">By day</a>
+        <a href="sales_report.php?month=<?= urlencode($selectedMonth) ?>&view=week"
+           class="report-view-tab <?= $viewMode === 'week' ? 'is-active' : '' ?>">By week</a>
+        <a href="sales_report.php?month=<?= urlencode($selectedMonth) ?>&view=month"
+           class="report-view-tab <?= $viewMode === 'month' ? 'is-active' : '' ?>">By month</a>
+        <a href="sales_report.php?month=<?= urlencode($selectedMonth) ?>&view=flavour"
+           class="report-view-tab <?= $viewMode === 'flavour' ? 'is-active' : '' ?>">By flavour</a>
+    </div>
+</form>
+
+<!-- 4 Figma KPI Cards -->
+<section class="report-kpi-grid">
+    <div class="report-kpi-card amber">
+        <span class="report-kpi-label">Cookies sold</span>
+        <span class="report-kpi-value"><?= number_format($total_cookies) ?></span>
+    </div>
+    <div class="report-kpi-card green">
+        <span class="report-kpi-label">Revenue</span>
+        <span class="report-kpi-value">RM<?= number_format($total_revenue, 2) ?></span>
+    </div>
+    <div class="report-kpi-card pink">
+        <span class="report-kpi-label">Cost (RM4.20 each)</span>
+        <span class="report-kpi-value">RM<?= number_format($estimated_cost, 2) ?></span>
+    </div>
+    <div class="report-kpi-card teal">
+        <span class="report-kpi-label">Estimated profit</span>
+        <span class="report-kpi-value">RM<?= number_format($estimated_profit, 2) ?></span>
+    </div>
 </section>
 
-<!-- KPI Cards -->
-
-<section class="kpi-grid">
-
-    <div class="kpi-card pink">
-        <div class="kpi-label">Total Revenue</div>
-        <div class="kpi-value">
-            RM<?= number_format($total_revenue, 2) ?>
-        </div>
-        <div class="kpi-note">Includes delivery fees</div>
-    </div>
-
-    <div class="kpi-card green">
-        <div class="kpi-label">Verified Orders</div>
-        <div class="kpi-value"><?= $total_orders ?></div>
-        <div class="kpi-note">Non-cancelled orders</div>
-    </div>
-
-    <div class="kpi-card amber">
-        <div class="kpi-label">Cookies Sold</div>
-        <div class="kpi-value"><?= $total_cookies ?></div>
-        <div class="kpi-note">Total quantity sold</div>
-    </div>
-
-    <div class="kpi-card teal">
-        <div class="kpi-label">Average Order Value</div>
-        <div class="kpi-value">
-            RM<?= number_format($average_order, 2) ?>
-        </div>
-        <div class="kpi-note">Revenue per verified order</div>
-    </div>
-
-</section>
-
-<!-- Monthly target -->
-
-<section class="admin-card">
-
-    <div class="admin-card-header">
-
-        <h2 class="admin-card-title">
-            Monthly Target — <?= date('F Y') ?>
-        </h2>
-
-        <strong>
-            <?= $monthly_sold ?> / <?= $target ?>
-            cookies (<?= $progress ?>%)
-        </strong>
-
-    </div>
-
-    <div class="progress-track">
-
-        <div class="progress-fill"
-             style="width: <?= $chart_progress ?>%;">
-        </div>
-
-        <div class="breakeven-marker"
-             style="left:84%;"
-             title="Break-even: 420 cookies">
-        </div>
-
-    </div>
-
-    <div style="display:flex;
-                justify-content:space-between;
-                flex-wrap:wrap;
-                gap:10px;">
-
-        <span class="breakeven-label">
-            ▲ Break-even point: <?= $breakeven ?> cookies
-        </span>
-
-        <span class="report-note">
-            <?= max(0, $target - $monthly_sold) ?>
-            cookies remaining to reach target
-        </span>
-
-    </div>
-
-    <p class="report-note">
-        Current calendar month, independent of report date filter.
-    </p>
-
-</section>
-
-<!-- Empty sales notification -->
-
-<?php if ($total_orders === 0): ?>
-
-    <div class="report-alert">
-        No verified sales found for this date range.
-        Sales will appear after customer payments are verified.
-    </div>
-
-<?php endif; ?>
-
-<!-- Charts -->
-
-<section class="report-charts">
-
-    <div class="admin-card">
-
+<!-- Main Chart: Full-width Daily/Monthly Sales Trend (or Sales by Flavour bars on "By flavour" tab) -->
+<section class="admin-card" style="margin-bottom:22px;">
+    <?php if ($viewMode !== 'flavour'): ?>
         <div class="admin-card-header">
-            <h2 class="admin-card-title">Daily Sales Trend</h2>
+            <h2 class="admin-card-title">
+                <?php
+                    if ($viewMode === 'month') {
+                        echo 'Monthly Sales Trend (Last 6 Months)';
+                    } elseif ($viewMode === 'week') {
+                        echo 'Weekly Sales Trend — ' . esc($monthLabel);
+                    } else {
+                        echo 'Daily Sales Trend';
+                    }
+                ?>
+            </h2>
         </div>
-
-        <div class="chart-container">
+        <div class="report-chart-box">
             <canvas id="dailySalesChart"></canvas>
         </div>
-
-        <p class="report-note">
-            Total verified order revenue by date.
-        </p>
-
-    </div>
-
-    <div class="admin-card">
-
+    <?php else: ?>
         <div class="admin-card-header">
             <h2 class="admin-card-title">Sales by Flavour</h2>
         </div>
 
-        <div class="chart-container">
-            <canvas id="flavourChart"></canvas>
+        <?php if (empty($flavour_sales)): ?>
+            <p class="report-empty-note">No paid orders recorded for <?= esc($monthLabel) ?> yet.</p>
+        <?php else: ?>
+            <div class="flavour-bars-list">
+                <?php foreach ($flavour_sales as $f): ?>
+                    <?php
+                        $barPct = max(4, round(($f['sold'] / $max_flavour_sold) * 100));
+                        $thumb = $f['image_path'] ?: 'assets/images/three-cookies.png';
+                    ?>
+                    <div class="flavour-bar-item">
+                        <img class="flavour-bar-thumb"
+                             src="/byte-me-cookies/<?= esc($thumb) ?>"
+                             alt="<?= esc($f['flavour_name']) ?>">
+                        <div class="flavour-bar-content">
+                            <div class="flavour-bar-head">
+                                <span class="flavour-bar-name"><?= esc($f['flavour_name']) ?></span>
+                                <span class="flavour-bar-qty"><?= $f['sold'] ?> sold</span>
+                            </div>
+                            <div class="flavour-bar-track">
+                                <div class="flavour-bar-fill" style="width: <?= $barPct ?>%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
+</section>
+
+<!-- Bottom Split: By Flavour Table + Dark Burgundy Monthly Target Card -->
+<section class="report-bottom-split">
+    <div>
+        <h2 class="report-section-heading">By flavour</h2>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Flavour</th>
+                        <th>Cookies</th>
+                        <th>Revenue</th>
+                        <th>Est. Profit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($flavour_sales)): ?>
+                        <tr>
+                            <td colspan="4" class="report-empty-note">
+                                No verified sales for <?= esc($monthLabel) ?>.
+                            </td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($flavour_sales as $f): ?>
+                            <?php $thumb = $f['image_path'] ?: 'assets/images/three-cookies.png'; ?>
+                            <tr>
+                                <td>
+                                    <div class="report-flavour-cell">
+                                        <img class="report-flavour-icon"
+                                             src="/byte-me-cookies/<?= esc($thumb) ?>"
+                                             alt="<?= esc($f['flavour_name']) ?>">
+                                        <span><?= esc($f['flavour_name']) ?></span>
+                                    </div>
+                                </td>
+                                <td><?= $f['sold'] ?></td>
+                                <td>RM<?= number_format($f['revenue'], 2) ?></td>
+                                <td>RM<?= number_format($f['est_profit'], 2) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <tr class="report-total-row">
+                            <td>Total</td>
+                            <td><?= $table_total_cookies ?></td>
+                            <td>RM<?= number_format($table_total_revenue, 2) ?></td>
+                            <td>RM<?= number_format($table_total_profit, 2) ?></td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Dark Burgundy Monthly Target Card -->
+    <aside class="target-burgundy-card">
+        <h2 class="target-burgundy-title">Monthly target</h2>
+        <div class="target-burgundy-ratio"><?= number_format($monthly_sold) ?> / <?= $target ?></div>
+
+        <div class="target-burgundy-track">
+            <div class="target-burgundy-fill" style="width: <?= $progress_pct ?>%;"></div>
+            <div class="target-burgundy-marker" style="left: 84%;" title="Break-even: 420 cookies"></div>
+        </div>
+        <div class="target-burgundy-breakeven">
+            <span style="left: 84%;">420 break-even</span>
         </div>
 
-        <p class="report-note">
-            Cookie quantities sold by flavour.
+        <p class="target-burgundy-note">
+            <?php if ($need_breakeven > 0): ?>
+                Need <strong><?= $need_breakeven ?></strong> more cookies to break even and <?= $need_target ?> more to hit the goal. Revenue counts <strong>paid orders only</strong>.
+            <?php elseif ($need_target > 0): ?>
+                Break-even reached! Need <strong><?= $need_target ?></strong> more cookies to hit the goal. Revenue counts <strong>paid orders only</strong>.
+            <?php else: ?>
+                Monthly target of <strong><?= $target ?></strong> cookies achieved! Revenue counts <strong>paid orders only</strong>.
+            <?php endif; ?>
         </p>
-
-    </div>
-
+    </aside>
 </section>
-
-<!-- Product sales table -->
-
-<section class="admin-card">
-
-    <div class="admin-card-header">
-        <h2 class="admin-card-title">
-            Cookie Sales Breakdown
-        </h2>
-    </div>
-
-    <div class="admin-table-wrap">
-
-        <table class="admin-table">
-
-            <thead>
-                <tr>
-                    <th>Rank</th>
-                    <th>Cookie Flavour</th>
-                    <th>Quantity Sold</th>
-                    <th>Product Revenue</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                <?php foreach ($flavour_sales as $i => $flavour): ?>
-
-                <tr>
-
-                    <td><?= $i + 1 ?></td>
-
-                    <td>
-                        <strong>
-                            <?= esc($flavour['flavour_name']) ?>
-                        </strong>
-                    </td>
-
-                    <td><?= (int)$flavour['sold'] ?></td>
-
-                    <td>
-                        RM<?= number_format($flavour['revenue'], 2) ?>
-                    </td>
-
-                </tr>
-
-                <?php endforeach; ?>
-
-                <?php if (!$flavour_sales): ?>
-
-                <tr>
-                    <td colspan="4" style="text-align:center;">
-                        No sales records available.
-                    </td>
-                </tr>
-
-                <?php endif; ?>
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-    <p class="report-note">
-        Product revenue excludes delivery fees.
-        Total revenue above includes delivery fees.
-    </p>
-
-</section>
-
-<!-- Chart.js and jsPDF libraries -->
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
-
 <script>
-const dailyLabels = <?= json_encode(
-    $daily_labels,
-    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-) ?>;
+const trendLabels = <?= json_encode($trend_labels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+const trendValues = <?= json_encode($trend_values) ?>;
 
-const dailyValues = <?= json_encode($daily_values) ?>;
+const trendCanvas = document.getElementById('dailySalesChart');
+if (trendCanvas && typeof Chart !== 'undefined') {
+    Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+    Chart.defaults.color = '#7A6258';
 
-const flavourLabels = <?= json_encode(
-    $flavour_labels,
-    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-) ?>;
-
-const flavourValues = <?= json_encode($flavour_values) ?>;
-
-const salesRows = <?= json_encode(
-    $flavour_sales,
-    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-) ?>;
-
-let dailyChart;
-let flavourChart;
-
-if (typeof Chart !== 'undefined') {
-
-    Chart.defaults.font.family = 'Arial, sans-serif';
-    Chart.defaults.color = '#75665c';
-
-    // Line chart
-    dailyChart = new Chart(
-        document.getElementById('dailySalesChart'),
-        {
-            type: 'line',
-
-            data: {
-                labels: dailyLabels,
-
-                datasets: [{
-                    label: 'Revenue (RM)',
-                    data: dailyValues,
-                    borderColor: '#692536',
-                    backgroundColor: 'rgba(105,37,54,0.10)',
-                    fill: true,
-                    tension: 0.35,
-                    pointRadius: 3,
-                    pointBackgroundColor: '#692536',
-                    borderWidth: 3
-                }]
+    new Chart(trendCanvas, {
+        type: 'line',
+        data: {
+            labels: trendLabels,
+            datasets: [{
+                label: 'Revenue (RM)',
+                data: trendValues,
+                borderColor: '#692536',
+                backgroundColor: 'rgba(105, 37, 54, 0.12)',
+                fill: true,
+                tension: 0.35,
+                pointRadius: 3.5,
+                pointBackgroundColor: '#692536',
+                borderWidth: 2.5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => 'Revenue: RM' + Number(ctx.raw).toFixed(2)
+                    }
+                }
             },
-
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: false,
-
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-
-                    tooltip: {
-                        callbacks: {
-                            label: context =>
-                                'Revenue: RM' +
-                                Number(context.raw).toFixed(2)
-                        }
-                    }
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(223, 206, 184, 0.5)' },
+                    ticks: { callback: value => 'RM' + value }
                 },
-
-                scales: {
-                    y: {
-                        beginAtZero: true,
-
-                        ticks: {
-                            callback: value => 'RM' + value
-                        }
-                    },
-
-                    x: {
-                        grid: {
-                            display: false
-                        },
-
-                        ticks: {
-                            maxTicksLimit: 12
-                        }
-                    }
+                x: {
+                    grid: { display: false },
+                    ticks: { maxTicksLimit: 12 }
                 }
             }
         }
-    );
-
-    // Horizontal bar chart
-    flavourChart = new Chart(
-        document.getElementById('flavourChart'),
-        {
-            type: 'bar',
-
-            data: {
-                labels: flavourLabels,
-
-                datasets: [{
-                    label: 'Cookies Sold',
-                    data: flavourValues,
-                    backgroundColor: '#347E76',
-                    borderRadius: 6
-                }]
-            },
-
-            options: {
-                indexAxis: 'y',
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: false,
-
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-
-                scales: {
-                    x: {
-                        beginAtZero: true,
-
-                        ticks: {
-                            precision: 0
-                        }
-                    },
-
-                    y: {
-                        grid: {
-                            display: false
-                        }
-                    }
-                }
-            }
-        }
-    );
-
-} else {
-
-    document.querySelectorAll('.chart-container')
-        .forEach(container => {
-            container.innerHTML =
-                '<p>Chart.js could not load. Check your internet connection.</p>';
-        });
-}
-
-// PDF export
-function exportPDF() {
-
-    if (!window.jspdf) {
-        alert('PDF library could not load. You can use Print to PDF instead.');
-        window.print();
-        return;
-    }
-
-    const { jsPDF } = window.jspdf;
-
-    const doc = new jsPDF('p', 'mm', 'a4');
-
-    const width = 210;
-    const margin = 15;
-
-    const burgundy = [105, 37, 54];
-    const teal = [52, 126, 118];
-
-    // Report heading
-    doc.setFillColor(...burgundy);
-    doc.rect(0, 0, width, 32, 'F');
-
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(20);
-    doc.setFont('helvetica', 'bold');
-
-    doc.text('BYTE ME COOKIES', margin, 14);
-
-    doc.setFontSize(11);
-    doc.setFont('helvetica', 'normal');
-
-    doc.text('Sales Performance Report', margin, 23);
-
-    doc.setTextColor(60, 45, 35);
-    doc.setFontSize(10);
-
-    doc.text(
-        'Report period: <?= esc($start) ?> to <?= esc($end) ?>',
-        margin, 43
-    );
-
-    doc.text(
-        'Generated: <?= date('d M Y') ?>',
-        margin, 49
-    );
-
-    // Sales summary
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13);
-    doc.setTextColor(...burgundy);
-
-    doc.text('Sales Summary', margin, 60);
-
-    const metrics = [
-        ['Total Revenue', 'RM<?= number_format($total_revenue, 2) ?>'],
-        ['Verified Orders', '<?= $total_orders ?>'],
-        ['Cookies Sold', '<?= $total_cookies ?>'],
-        ['Average Order Value', 'RM<?= number_format($average_order, 2) ?>']
-    ];
-
-    metrics.forEach((metric, i) => {
-
-        const x = margin + (i % 2) * 92;
-        const y = 65 + Math.floor(i / 2) * 24;
-
-        doc.setFillColor(248, 241, 228);
-        doc.roundedRect(x, y, 88, 20, 3, 3, 'F');
-
-        doc.setTextColor(117, 102, 92);
-        doc.setFontSize(9);
-        doc.text(metric[0], x + 5, y + 7);
-
-        doc.setTextColor(...burgundy);
-        doc.setFontSize(14);
-        doc.text(metric[1], x + 5, y + 15);
     });
-
-    doc.setFontSize(11);
-    doc.setTextColor(...teal);
-
-    doc.text(
-        'Current monthly target: <?= $monthly_sold ?> / 500 cookies (<?= $progress ?>%)',
-        margin, 118
-    );
-
-    // Chart 1
-    let y = 130;
-
-    if (dailyChart) {
-
-        doc.setTextColor(...burgundy);
-        doc.setFontSize(13);
-        doc.text('Daily Sales Trend', margin, y);
-
-        doc.addImage(
-            dailyChart.toBase64Image(),
-            'PNG',
-            margin,
-            y + 5,
-            180,
-            65
-        );
-
-        y += 82;
-    }
-
-    // Chart 2 on separate page
-    doc.addPage();
-
-    doc.setFontSize(15);
-    doc.setTextColor(...burgundy);
-    doc.text('Sales by Cookie Flavour', margin, 20);
-
-    y = 27;
-
-    if (flavourChart) {
-
-        doc.addImage(
-            flavourChart.toBase64Image(),
-            'PNG',
-            margin,
-            y,
-            180,
-            80
-        );
-
-        y += 92;
-    }
-
-    // Sales breakdown table
-    function tableHeader(yPos) {
-
-        doc.setFillColor(...burgundy);
-        doc.rect(margin, yPos, 180, 10, 'F');
-
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(9);
-
-        doc.text('Cookie Flavour', 19, yPos + 6);
-        doc.text('Qty', 135, yPos + 6);
-        doc.text('Revenue (RM)', 153, yPos + 6);
-
-        return yPos + 10;
-    }
-
-    y = tableHeader(y);
-
-    doc.setFont('helvetica', 'normal');
-
-    salesRows.forEach((row, i) => {
-
-        doc.setFontSize(9);
-
-        const nameLines = doc.splitTextToSize(
-            String(row.flavour_name), 108
-        );
-
-        const rowHeight = Math.max(10, nameLines.length * 5 + 4);
-
-        if (y + rowHeight > 275) {
-            doc.addPage();
-            y = tableHeader(15);
-        }
-
-        if (i % 2 === 0) {
-            doc.setFillColor(248, 241, 228);
-            doc.rect(margin, y, 180, rowHeight, 'F');
-        }
-
-        doc.setTextColor(60, 45, 35);
-
-        doc.text(nameLines, 19, y + 6);
-        doc.text(String(row.sold), 135, y + 6);
-        doc.text(
-            Number(row.revenue).toFixed(2),
-            155,
-            y + 6
-        );
-
-        y += rowHeight;
-    });
-
-    if (!salesRows.length) {
-        doc.setTextColor(117, 102, 92);
-        doc.text('No verified sales available.', 19, y + 8);
-    }
-
-    // Page numbers
-    const pages = doc.getNumberOfPages();
-
-    for (let i = 1; i <= pages; i++) {
-
-        doc.setPage(i);
-        doc.setFontSize(8);
-        doc.setTextColor(117, 102, 92);
-
-        doc.text(
-            'Byte Me Cookies | Sales Report',
-            15, 287
-        );
-
-        doc.text(
-            'Page ' + i + ' of ' + pages,
-            195, 287,
-            { align: 'right' }
-        );
-    }
-
-    doc.save(
-        'BMC_Sales_Report_<?= esc($start) ?>_<?= esc($end) ?>.pdf'
-    );
 }
 </script>
 

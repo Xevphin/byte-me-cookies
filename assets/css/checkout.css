@@ -140,3 +140,136 @@
     border: 1px solid #ccc; box-shadow: none !important; max-width: 100%; border-radius: 0;
   }
 }
+
+/* Icons inside Pickup / Delivery radio cards */
+.radio-option-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--cream-bg, #FBF4E6);
+  color: var(--maroon, #7B2D3A);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Expected Pickup / Delivery ETA Strip */
+.expected-eta-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #F4EFE4;
+  border: 1px solid var(--line, #E6D5BA);
+  border-radius: 14px;
+  font-size: 0.85rem;
+}
+.expected-eta-box strong {
+  display: block;
+  color: var(--maroon, #7B2D3A);
+}
+.expected-eta-box span {
+  display: block;
+  color: var(--ink-2, #7A6258);
+  margin-top: 2px;
+}
+
+/* Runner-only Cash Disclaimer Note */
+.runner-cash-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 13px;
+  background: #FDF6E3;
+  border: 1px solid #EBD7A0;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #7C5810;
+}
+
+/* Custom Dashed Receipt Upload Dropzone */
+.receipt-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 26px 18px;
+  background: #FFFDF8;
+  border: 1.5px dashed #8B6F5C;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.receipt-dropzone:hover,
+.receipt-dropzone.is-dragover {
+  border-color: #7B2D3A;
+  background: #FFF8F2;
+}
+.receipt-dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.receipt-dropzone-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #7B2D3A;
+}
+.receipt-dropzone-sub {
+  font-size: 0.82rem;
+  color: #7A6258;
+}
+.receipt-dropzone-file {
+  margin-top: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #D7EEDD;
+  color: #2E6B40;
+  font-size: 0.8rem;
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.receipt-dropzone-preview {
+  margin-top: 10px;
+  max-width: 180px;
+  max-height: 140px;
+  border-radius: 10px;
+  border: 1px solid #E6D5BA;
+  object-fit: contain;
+}
+
+/* Submit button loading state */
+.btn.is-loading {
+  opacity: 0.78;
+  cursor: not-allowed;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 253, 248, 0.35);
+  border-top-color: #FFFDF8;
+  border-radius: 50%;
+  display: inline-block;
+  animation: bmcSpin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes bmcSpin {
+  to { transform: rotate(360deg); }
+}

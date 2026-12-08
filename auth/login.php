@@ -15,20 +15,19 @@ $rawNext = $_POST["next"] ?? $_GET["next"] ?? "";
 $nextPage = in_array(basename($rawNext), $allowedNext, true) ? basename($rawNext) : "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $email = trim($_POST["email"] ?? "");
+    $identifier = trim($_POST["username"] ?? "");
     $password = $_POST["password"] ?? "";
 
-    if ($email === "" || $password === "") {
-        $error = "Please enter your email and password.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = "Please enter a valid email address.";
+    if ($identifier === "" || $password === "") {
+        $error = "Please enter your username and password.";
     } else {
         $stmt = $conn->prepare(
             "SELECT user_id, username, full_name, email, password_hash, role
              FROM `USER`
-             WHERE email = ? LIMIT 1"
+             WHERE username = ? OR email = ?
+             LIMIT 1"
         );
-        $stmt->bind_param("s", $email);
+        $stmt->bind_param("ss", $identifier, $identifier);
         $stmt->execute();
         $result = $stmt->get_result();
 
@@ -41,14 +40,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["full_name"] = $user["full_name"];
                 $_SESSION["email"] = $user["email"];
 
-                $redirectTo = $nextPage !== "" ? "../" . $nextPage : "../profile.php";
+                if ($nextPage !== "") {
+                    $redirectTo = "../" . $nextPage;
+                } elseif ($user["role"] === "admin") {
+                    $redirectTo = "../admin/dashboard.php";
+                } else {
+                    $redirectTo = "../profile.php";
+                }
                 header("Location: " . $redirectTo);
                 exit;
             } else {
-                $error = "Invalid email or password.";
+                $error = "Incorrect username or password.";
             }
         } else {
-            $error = "Invalid email or password.";
+            $error = "Incorrect username or password.";
         }
         $stmt->close();
     }
@@ -70,11 +75,39 @@ function e($value) {
 
     <title>Login - Byte Me Cookies</title>
 
-    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=2">
 
 </head>
 
 <body class="auth-page">
+
+<!-- DESKTOP TOPBAR (Shopee-style concept, shown >= 900px) -->
+<header class="auth-desktop-topbar">
+    <div class="auth-desktop-topbar-inner">
+        <a href="../index.php" class="auth-desktop-brand">
+            <img src="../assets/images/byte-me-cookies-logo.png" alt="Byte Me Cookies Logo">
+            <span class="auth-desktop-brand-name">Byte Me Cookies</span>
+            <span class="auth-desktop-divider" aria-hidden="true"></span>
+            <span class="auth-desktop-page-label">Log In</span>
+        </a>
+        <a href="../index.php" class="auth-desktop-back">&larr; Back to Storefront</a>
+    </div>
+</header>
+
+<div class="auth-stage">
+<div class="auth-stage-inner">
+
+    <!-- DESKTOP LEFT HERO COPY OVER WALLPAPER (shown >= 900px) -->
+    <section class="auth-hero-copy" aria-label="Welcome to Byte Me Cookies">
+        <span class="auth-hero-eyebrow">Decode your cravings!</span>
+        <h2>Freshly baked, byte-sized joy at UNIMAS.</h2>
+        <p>Sign in to pre-order small-batch cookies, upload your DuitNow receipt, and follow your batch live from the oven to pickup or campus delivery.</p>
+        <div class="auth-hero-pills">
+            <span class="auth-hero-pill">Campus Carting Pickup · RM0</span>
+            <span class="auth-hero-pill">Free Runner Delivery RM20+</span>
+            <span class="auth-hero-pill">Live Order Tracking</span>
+        </div>
+    </section>
 
 <div class="auth-wrapper">
 
@@ -182,20 +215,20 @@ function e($value) {
                 <input type="hidden" name="next" value="<?= e($nextPage); ?>">
             <?php endif; ?>
 
-            <!-- EMAIL -->
+                        <!-- USERNAME -->
             <div class="form-group">
 
                 <label>
-                    Email Address <span class="required">*</span>
+                    Username <span class="required">*</span>
                 </label>
 
                 <input
-                    type="email"
-                    name="email"
+                    type="text"
+                    name="username"
                     maxlength="150"
-                    autocomplete="email"
-                    placeholder="Enter your email"
-                    value="<?= e($_POST["email"] ?? ""); ?>"
+                    autocomplete="username"
+                    placeholder="Enter your username (or email)"
+                    value="<?= e($_POST["username"] ?? ""); ?>"
                     required
                 >
 
@@ -264,6 +297,14 @@ function e($value) {
     </footer>
 
 </div>
+</div>
+</div>
+
+<!-- DESKTOP FOOTER (shown >= 900px) -->
+<footer class="auth-desktop-footer">
+    <strong>BYTE ME COOKIES</strong>
+    <span>Baked fresh at UNIMAS &middot; Group 10, 2026</span>
+</footer>
 
 <!-- PASSWORD VISIBILITY -->
 <script>
