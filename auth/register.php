@@ -36,6 +36,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors[] = "Please enter a valid email address.";
     }
 
+    if ($phone !== "" && !preg_match('/^01\d-?\d{7,8}$/', $phone)) {
+        $errors[] = "Please enter a valid Malaysian phone number (e.g. 012-3456789).";
+    }
+
     if ($campus !== "" && !in_array($campus, unimas_campus_flat_list(), true)) {
         $errors[] = "Please select a valid UNIMAS Kolej or Faculty.";
     }
@@ -297,11 +301,13 @@ function e($value) {
                 <label>
                     Phone Number
                 </label>
-                <input
-                    type="text"
+                                <input
+                    type="tel"
                     name="phone"
                     value="<?= e($phone); ?>"
-                    maxlength="25"
+                    maxlength="12"
+                    pattern="01[0-9]-?[0-9]{7,8}"
+                    title="Use Malaysian mobile format, e.g. 012-3456789 or 011-22334455"
                     autocomplete="tel"
                     placeholder="e.g. 012-3456789"
                 >
