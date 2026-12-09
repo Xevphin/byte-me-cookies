@@ -21,6 +21,22 @@ if (isset($conn) && $conn instanceof mysqli) {
     <link rel="stylesheet" href="/byte-me-cookies/assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body class="admin-body">
+<!-- Mobile Blocker (< 900px): Admin Panel is Desktop-only -->
+<div class="admin-mobile-block" role="alert">
+    <div class="admin-mobile-card">
+        <div class="admin-mobile-icon" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+        </div>
+        <h2>Desktop View Required</h2>
+        <p>The Byte Me Cookies Admin Panel is designed for desktop and laptop screens (900px and wider). Please switch to a desktop device to manage orders, cookies, and reports.</p>
+        <div class="admin-mobile-actions">
+            <a href="/byte-me-cookies/index.php" class="btn-topbar-primary">View Storefront</a>
+            <a href="/byte-me-cookies/auth/logout.php" class="btn-topbar-outline">Log out</a>
+        </div>
+    </div>
+</div>
 <div class="admin-layout">
     <!-- Left Sidebar -->
     <aside class="admin-sidebar">

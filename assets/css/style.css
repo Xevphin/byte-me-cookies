@@ -946,3 +946,5 @@ body.auth-page {
   font-size: 0.78rem;
   color: var(--muted);
 }
+
+#privacyModal[hidden] { display: none !important; }

@@ -21,9 +21,9 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 
   <p class="sidebar-section-label">EXPLORE</p>
   <nav class="sidebar-nav">
-    <a href="/byte-me-cookies/index.php" class="sidebar-link <?= $currentPage === 'index.php' ? 'is-active' : '' ?>">Home <span>&rsaquo;</span></a>
-    <a href="/byte-me-cookies/menu.php" class="sidebar-link <?= $currentPage === 'menu.php' ? 'is-active' : '' ?>">Shop cookies <span>&rsaquo;</span></a>
-        <a href="/byte-me-cookies/cookies.php" class="sidebar-link <?= in_array($currentPage, ['cookies.php', 'cookie-details.php'], true) ? 'is-active' : '' ?>">Shop cookies <span>&rsaquo;</span></a>
+        <a href="/byte-me-cookies/index.php" class="sidebar-link <?= $currentPage === 'index.php' ? 'is-active' : '' ?>">Home <span>&rsaquo;</span></a>
+    <a href="/byte-me-cookies/cookies.php" class="sidebar-link <?= in_array($currentPage, ['cookies.php', 'cookie-details.php'], true) ? 'is-active' : '' ?>">Shop cookies <span>&rsaquo;</span></a>
+    <a href="/byte-me-cookies/promotions.php" class="sidebar-link <?= $currentPage === 'promotions.php' ? 'is-active' : '' ?>">Promotions <span>&rsaquo;</span></a>
     <a href="/byte-me-cookies/baking-schedule.php" class="sidebar-link <?= $currentPage === 'baking-schedule.php' ? 'is-active' : '' ?>">Baking schedule <span>&rsaquo;</span></a>
     <?php if (isset($_SESSION['user_id'])): ?>
       <a href="/byte-me-cookies/my-orders.php" class="sidebar-link <?= in_array($currentPage, ['my-orders.php', 'orders.php'], true) ? 'is-active' : '' ?>">My orders <span>&rsaquo;</span></a>

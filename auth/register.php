@@ -434,7 +434,7 @@ function e($value) {
 
                     I agree to the
 
-                    <a href="#" onclick="return false;">
+                    <a href="#" onclick="openPrivacyModal(); return false;">
                         Privacy Notice
                     </a>.
 
@@ -486,8 +486,35 @@ function e($value) {
     <span>Baked fresh at UNIMAS &middot; Group 10, 2026</span>
 </footer>
 
-<!-- PASSWORD VISIBILITY -->
+<!-- PDPA 2010 Privacy Notice Modal -->
+<div id="privacyModal"
+     onclick="if (event.target === this) closePrivacyModal();"
+     style="display:none;position:fixed;inset:0;background:rgba(42,22,18,0.58);z-index:200;align-items:center;justify-content:center;padding:20px;">
+    <div role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle"
+         style="background:#FFFDF8;border:1.5px solid #7B2D3A;border-radius:20px;padding:24px;max-width:440px;width:100%;box-shadow:0 20px 48px rgba(0,0,0,0.28);">
+        <h3 id="privacyModalTitle" style="font-family:Georgia,serif;color:#692536;margin:0 0 10px;font-size:1.25rem;">
+            Privacy Notice (PDPA 2010)
+        </h3>
+        <p style="font-size:0.86rem;line-height:1.55;color:#5C4740;margin:0 0 12px;">
+            Byte Me Cookies collects your name, username, email, phone number, and UNIMAS campus location strictly to process your cookie pre-orders, verify DuitNow payments, and arrange Campus Carting pickup or Campus Runner delivery.
+        </p>
+        <p style="font-size:0.86rem;line-height:1.55;color:#5C4740;margin:0 0 18px;">
+            Your personal data is never sold or shared with third parties and is protected in accordance with Malaysia's Personal Data Protection Act 2010 (PDPA).
+        </p>
+        <button type="button" class="auth-submit" style="margin:0;" onclick="closePrivacyModal();">
+            I Understand
+        </button>
+    </div>
+</div>
+
+<!-- PASSWORD VISIBILITY & PRIVACY MODAL -->
 <script>
+function openPrivacyModal() {
+    document.getElementById('privacyModal').style.display = 'flex';
+}
+function closePrivacyModal() {
+    document.getElementById('privacyModal').style.display = 'none';
+}
 
 function togglePassword(fieldId, button) {
 

@@ -1491,3 +1491,61 @@ body.admin-body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Desktop-only gate for Admin Panel (< 900px) */
+.admin-mobile-block {
+  display: none;
+}
+@media (max-width: 899px) {
+  .admin-layout {
+    display: none !important;
+  }
+  .admin-mobile-block {
+    display: flex;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #FBF4E6;
+    box-sizing: border-box;
+  }
+  .admin-mobile-card {
+    background: #FFFDF8;
+    border: 1.5px solid #7B2D3A;
+    border-radius: 22px;
+    padding: 32px 24px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(58, 35, 32, 0.14);
+  }
+  .admin-mobile-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #F5E0A3;
+    color: #692536;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .admin-mobile-card h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.35rem;
+    color: #692536;
+    margin: 0 0 10px;
+  }
+  .admin-mobile-card p {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: #5C4740;
+    margin: 0 0 22px;
+  }
+  .admin-mobile-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
