@@ -47,13 +47,13 @@ try {
     $loadError = true;
 }
 
-// The newest order that is still in progress is "tracked"; everything else is history.
-$active = null;
+// Keep all in-progress orders in active tracking; only completed or cancelled orders go to history.
+$activeOrders = [];
 $history = [];
 foreach ($orders as $o) {
     $stage = stage_index($o['order_status']);
-    if ($active === null && $stage >= 0 && $stage < 3) {
-        $active = $o;
+    if ($stage >= 0 && $stage < 3) {
+        $activeOrders[] = $o;
     } else {
         $history[] = $o;
     }
@@ -81,33 +81,40 @@ require __DIR__ . '/includes/store_head.php';
     <div class="alert alert-error">Sorry, we could not load your orders right now. Please refresh in a moment.</div>
   <?php endif; ?>
 
-  <?php if ($active):
-      $items = $itemsByOrder[(int) $active['order_id']] ?? [];
-      $stage = stage_index($active['order_status']);
-      [$payText, $payClass] = payment_label($active['payment_status']);
-  ?>
-    <article class="track-card" id="track-card" data-order-id="<?= (int) $active['order_id'] ?>">
-      <header class="track-head">
-        <div>
-          <h2 class="order-no"><?= e(order_no($active)) ?></h2>
-          <p class="muted"><?= cookie_total($items) ?> cookies · <?= e(money($active['total_amount'])) ?> · <?= e($active['delivery_method']) ?></p>
-        </div>
-        <span class="badge <?= e($payClass) ?>" id="pay-badge"><?= e($payText) ?></span>
-      </header>
+<?php if ($activeOrders): ?>
+    <div style="display:flex; flex-direction:column; gap:18px;">
+      <?php foreach ($activeOrders as $idx => $active):
+          $items = $itemsByOrder[(int) $active['order_id']] ?? [];
+          $stage = stage_index($active['order_status']);
+          [$payText, $payClass] = payment_label($active['payment_status']);
+      ?>
+        <article class="track-card" <?= $idx === 0 ? 'id="track-card"' : '' ?> data-track-card data-order-id="<?= (int) $active['order_id'] ?>">
+          <header class="track-head">
+            <div>
+              <h2 class="order-no"><?= e(order_no($active)) ?></h2>
+              <p class="muted"><?= cookie_total($items) ?> cookies · <?= e(money($active['total_amount'])) ?> · <?= e($active['delivery_method']) ?></p>
+              <?php if ($items): ?>
+                <p class="muted small"><?= e(items_summary($items)) ?></p>
+              <?php endif; ?>
+            </div>
+            <span class="badge <?= e($payClass) ?>" <?= $idx === 0 ? 'id="pay-badge"' : '' ?> data-pay-badge><?= e($payText) ?></span>
+          </header>
 
-      <ol class="progress" id="progress" aria-label="Order progress">
-        <?php foreach (ORDER_STAGES as $i => $s):
-            $state = $i < $stage ? 'is-done' : ($i === $stage ? 'is-current' : ''); ?>
-          <li class="step <?= $state ?>" <?= $i === $stage ? 'aria-current="step"' : '' ?>>
-            <span class="step-dot"><?= icon($s['icon'], 22) ?></span>
-            <span class="step-label"><?= e($s['label']) ?></span>
-          </li>
-        <?php endforeach; ?>
-      </ol>
+          <ol class="progress" <?= $idx === 0 ? 'id="progress"' : '' ?> data-progress aria-label="Order progress">
+            <?php foreach (ORDER_STAGES as $i => $s):
+                $state = $i < $stage ? 'is-done' : ($i === $stage ? 'is-current' : ''); ?>
+              <li class="step <?= $state ?>" <?= $i === $stage ? 'aria-current="step"' : '' ?>>
+                <span class="step-dot"><?= icon($s['icon'], 22) ?></span>
+                <span class="step-label"><?= e($s['label']) ?></span>
+              </li>
+            <?php endforeach; ?>
+          </ol>
 
-      <p class="status-note" id="status-note"><?= icon('flame', 20) ?> <span><?= e(stage_message($active['order_status'], $active['baking_session'], $active['delivery_method'])) ?></span></p>
-      <p class="refresh-note"><?= icon('refresh', 16) ?> <span id="updated-ago">Updated just now</span> · refreshes every 60 s</p>
-    </article>
+          <p class="status-note" <?= $idx === 0 ? 'id="status-note"' : '' ?> data-status-note><?= icon('flame', 20) ?> <span><?= e(stage_message($active['order_status'], $active['baking_session'], $active['delivery_method'])) ?></span></p>
+          <p class="refresh-note"><?= icon('refresh', 16) ?> <span <?= $idx === 0 ? 'id="updated-ago"' : '' ?> data-updated-ago>Updated just now</span> · refreshes every 60 s</p>
+        </article>
+      <?php endforeach; ?>
+    </div>
   <?php elseif (!$loadError): ?>
     <div class="empty-state">
       <p><strong>No order in progress.</strong> Your next box of cookies is one click away.</p>

@@ -314,6 +314,8 @@ include __DIR__ . '/../includes/admin_head.php';
 </form>
 
 <!-- Orders Table (FR-29, FR-33, UI-14) -->
+<?php if (!empty($orders)): ?>
+
 <section class="admin-card">
     <div class="admin-table-wrap">
         <table class="admin-table">
@@ -328,6 +330,7 @@ include __DIR__ . '/../includes/admin_head.php';
                     <th>Order Status</th>
                 </tr>
             </thead>
+
             <tbody>
                 <?php if (empty($orders)): ?>
                 <tr>
@@ -362,11 +365,13 @@ include __DIR__ . '/../includes/admin_head.php';
                         </span>
                     </td>
                     <td><?= htmlspecialchars($o['payment_method']) ?></td>
+
                     <td>
                         <span class="badge <?= $payBadgeClass ?>">
                             <?= htmlspecialchars($o['pay_status']) ?>
                         </span>
                     </td>
+
                     <td onclick="event.stopPropagation();">
                         <form method="POST" style="margin: 0;">
                             <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['order_admin_csrf']) ?>">
@@ -391,6 +396,7 @@ include __DIR__ . '/../includes/admin_head.php';
         </table>
     </div>
 </section>
+<?php endif; ?>
 
 <?php if ($selected): ?>
 <!-- Selected Order Detail & DuitNow Verification Panel (FR-31, FR-32, Figure 4.4) -->
@@ -470,6 +476,7 @@ include __DIR__ . '/../includes/admin_head.php';
 
             <span id="detail-created" style="font-size: 0.75rem; color: var(--muted); text-align: center;"><?= htmlspecialchars($selected['order_status']) ?> · <?= htmlspecialchars($selected['created_at']) ?></span>
         </div>
+
     </div>
 </section>
 <?php endif; ?>
@@ -628,7 +635,7 @@ function openReceiptModal() {
     document.getElementById('rec-status').textContent = currentOrder.pay_status;
 
     const itemsContainer = document.getElementById('rec-items-list');
-    itemsContainer.innerHTML = '';
+    itemsContainer.textContent = '';
     let totalCookies = 0;
 
     (currentOrder.line_items || []).forEach(li => {
@@ -669,6 +676,7 @@ function openReceiptModal() {
     document.getElementById('receipt-modal').style.display = 'flex';
 }
 
+// Close the receipt popup
 function closeReceiptModal() {
     document.getElementById('receipt-modal').style.display = 'none';
 }
