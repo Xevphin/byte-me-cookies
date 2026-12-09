@@ -98,7 +98,46 @@ function send_order_confirmation_email(array $orderData, array $items): bool
     }
     @file_put_contents($logDir . '/order_' . $orderId . '.html', $body);
 
-    // 2. Attempt real email delivery via PHP mail() (works automatically once XAMPP sendmail/SMTP is configured)
+    // 2. Send real email via Brevo HTTPS API (works on both InfinityFree & XAMPP)
+    $mailConfig = __DIR__ . '/../config/mail.php';
+    if (file_exists($mailConfig)) {
+        require_once $mailConfig;
+    }
+
+    if (defined('BREVO_API_KEY') && BREVO_API_KEY !== '' && BREVO_API_KEY !== 'PASTE_YOUR_XKEYSIB_KEY_HERE' && function_exists('curl_init')) {
+        $fromEmail = defined('MAIL_FROM_EMAIL') ? MAIL_FROM_EMAIL : 'no-reply@bytemecookies.my';
+        $fromName  = defined('MAIL_FROM_NAME') ? MAIL_FROM_NAME : 'Byte Me Cookies';
+
+        $payload = json_encode([
+            'sender'      => ['name' => $fromName, 'email' => $fromEmail],
+            'to'          => [['email' => $to, 'name' => $customer]],
+            'subject'     => $subject,
+            'htmlContent' => $body,
+        ]);
+
+        $ch = curl_init('https://api.brevo.com/v3/smtp/email');
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $payload,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 8,
+            CURLOPT_HTTPHEADER     => [
+                'accept: application/json',
+                'content-type: application/json',
+                'api-key: ' . BREVO_API_KEY,
+            ],
+        ]);
+        $response = curl_exec($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($httpCode >= 200 && $httpCode < 300) {
+            return true;
+        }
+        error_log("Brevo mail failed (HTTP {$httpCode}): " . (string) $response);
+    }
+
+    // 3. Fallback to PHP mail() if Brevo is not configured
     $headers  = "MIME-Version: 1.0\r\n";
     $headers .= "Content-type: text/html; charset=UTF-8\r\n";
     $headers .= "From: Byte Me Cookies <no-reply@bytemecookies.my>\r\n";

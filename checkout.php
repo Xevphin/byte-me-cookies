@@ -260,7 +260,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $_SESSION['order_email_notice'] = $emailSent
                 ? 'A confirmation email has been sent to ' . $member['email'] . '.'
-                : 'A confirmation email copy for ' . $member['email'] . ' was saved to logs/emails/order_' . $orderId . '.html (configure XAMPP SMTP for live inbox delivery).';
+                : 'Your order receipt is ready below (email notification for ' . $member['email'] . ' was logged).';
                 
             // Clear cart and send user to Order Confirmation (Step 3)
             $_SESSION['cart'] = [];

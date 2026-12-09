@@ -1,14 +1,9 @@
 <?php
-session_start();
-require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/config/locations.php';
+require_member();
 
-if (!isset($_SESSION['user_id'])) {
-    header('Location: auth/login.php');
-    exit;
-}
-
-$userId = (int) $_SESSION['user_id'];
+$userId = current_user_id();
 $errors = [];
 $successMessage = '';
 
@@ -20,13 +15,25 @@ function isValidNewPassword(string $password): bool
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
-    if ($action === 'update_profile') {
+    if (!csrf_valid($_POST['csrf_token'] ?? null)) {
+        $errors[] = 'Your session expired. Please refresh the page and try again.';
+    } elseif ($action === 'update_profile') {
         $fullName = trim($_POST['full_name'] ?? '');
         $phone = trim($_POST['phone'] ?? '');
         $campus = trim($_POST['delivery_address'] ?? '');
 
         if ($fullName === '') {
             $errors[] = 'Full name is required.';
+        } elseif (!preg_match('/^[A-Za-z\s]+$/', $fullName)) {
+            $errors[] = 'Full name must contain alphabet letters and spaces only.';
+        }
+
+        if ($phone !== '' && !preg_match('/^01\d-?\d{7,8}$/', $phone)) {
+            $errors[] = 'Please enter a valid Malaysian phone number (e.g. 012-3456789).';
+        }
+
+        if ($campus !== '' && !in_array($campus, unimas_campus_flat_list(), true)) {
+            $errors[] = 'Please select a valid UNIMAS Kolej or Faculty.';
         }
 
         if (empty($errors)) {
@@ -145,6 +152,7 @@ $initials = strtoupper(
 
       <form method="POST" action="profile.php" class="profile-form">
         <input type="hidden" name="action" value="update_profile">
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
         <div class="form-group">
           <label for="username">Username</label>
@@ -182,13 +190,15 @@ $initials = strtoupper(
           <small class="field-helper">Email cannot be changed</small>
         </div>
 
-        <div class="form-group">
+                <div class="form-group">
           <label for="full_name">Full name <span class="req-star">*</span></label>
           <input
             id="full_name"
             name="full_name"
             type="text"
             class="input-control"
+            pattern="[A-Za-z\s]+"
+            title="Alphabet letters and spaces only"
             value="<?php echo htmlspecialchars((string) $fullName, ENT_QUOTES, 'UTF-8'); ?>"
             required
           >
@@ -201,6 +211,9 @@ $initials = strtoupper(
             name="phone"
             type="text"
             class="input-control"
+            placeholder="012-3456789"
+            pattern="01\d-?\d{7,8}"
+            title="Malaysian mobile number, e.g. 012-3456789"
             value="<?php echo htmlspecialchars((string) $phone, ENT_QUOTES, 'UTF-8'); ?>"
           >
         </div>
@@ -221,6 +234,7 @@ $initials = strtoupper(
 
       <form method="POST" action="profile.php" class="profile-form">
         <input type="hidden" name="action" value="change_password">
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
         <div class="form-group">
           <label for="current_password">Current password <span class="req-star">*</span></label>
