@@ -40,6 +40,10 @@ function is_admin(): bool
 /** Send guests to the login page (used by member-only pages such as My Orders). */
 function require_member(): void
 {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+
     if (!is_logged_in()) {
         $back = basename($_SERVER['PHP_SELF']);
         header('Location: auth/login.php?next=' . urlencode($back));

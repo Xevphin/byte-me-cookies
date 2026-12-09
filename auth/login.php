@@ -45,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 } elseif ($user["role"] === "admin") {
                     $redirectTo = "../admin/dashboard.php";
                 } else {
-                    $redirectTo = "../profile.php";
+                    $redirectTo = "../index.php";
                 }
                 header("Location: " . $redirectTo);
                 exit;
@@ -101,12 +101,7 @@ function e($value) {
     <section class="auth-hero-copy" aria-label="Welcome to Byte Me Cookies">
         <span class="auth-hero-eyebrow">Decode your cravings!</span>
         <h2>Freshly baked, byte-sized joy at UNIMAS.</h2>
-        <p>Sign in to pre-order small-batch cookies, upload your DuitNow receipt, and follow your batch live from the oven to pickup or campus delivery.</p>
-        <div class="auth-hero-pills">
-            <span class="auth-hero-pill">Campus Carting Pickup · RM0</span>
-            <span class="auth-hero-pill">Free Runner Delivery RM20+</span>
-            <span class="auth-hero-pill">Live Order Tracking</span>
-        </div>
+        <p>Sign in to pre-order small-batch cookies, choose your preferences, and follow your batch live from the oven to pickup or campus delivery.</p>
     </section>
 
 <div class="auth-wrapper">

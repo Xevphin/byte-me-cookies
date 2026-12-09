@@ -179,13 +179,12 @@
     setInterval(tick, 30000);
   }
 
-  /* ---------- 8. Live order tracking (My Orders) ---------- */
-  const track = $('#track-card');
-  if (track) {
-    const steps = $$('#progress .step');
-    const payBadge = $('#pay-badge');
-    const note = $('#status-note span');
-    const ago = $('#updated-ago');
+    /* ---------- 8. Live order tracking (My Orders — supports multiple active orders) ---------- */
+  $$('[data-track-card]').forEach((track) => {
+    const steps = $$('[data-progress] .step', track);
+    const payBadge = $('[data-pay-badge]', track);
+    const note = $('[data-status-note] span', track);
+    const ago = $('[data-updated-ago]', track);
     let lastUpdate = Date.now();
     let lastStage = steps.findIndex((s) => s.classList.contains('is-current'));
 
@@ -195,7 +194,7 @@
         s.classList.toggle('is-current', i === stage);
         if (i === stage) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current');
       });
-      if (stage !== lastStage && canAnimate()) {
+      if (stage !== lastStage && canAnimate() && steps[stage]) {
         anime({ targets: steps[stage].querySelector('.step-dot'), scale: [0.6, 1], duration: 700, easing: 'easeOutElastic(1, .6)' });
         showToast('Your order is now: ' + steps[stage].textContent.trim());
       }
@@ -207,14 +206,16 @@
         const res = await fetch('api/order-status.php?order_id=' + encodeURIComponent(track.dataset.orderId), { credentials: 'same-origin' });
         const data = await res.json();
         if (!data.ok) return;
-        if (data.stage < 0) {                    // cancelled: show the message, grey out the bar
+        if (data.stage < 0) {
           track.classList.add('is-cancelled');
         } else {
           render(data.stage);
         }
-        note.textContent = data.message;
-        payBadge.textContent = data.payment;
-        payBadge.className = 'badge ' + data.payment_class;
+        if (note) note.textContent = data.message;
+        if (payBadge) {
+          payBadge.textContent = data.payment;
+          payBadge.className = 'badge ' + data.payment_class;
+        }
         lastUpdate = Date.now();
       } catch (err) { /* keep showing the last known status */ }
     }
@@ -222,9 +223,9 @@
     setInterval(refresh, 60000);
     setInterval(() => {
       const s = Math.round((Date.now() - lastUpdate) / 1000);
-      ago.textContent = s < 5 ? 'Updated just now' : `Updated ${s} s ago`;
+      if (ago) ago.textContent = s < 5 ? 'Updated just now' : `Updated ${s} s ago`;
     }, 1000);
-  }
+  });
 
   /* ---------- 10. Best-sellers cookie wheel (Home) ----------
    * Data comes from the database as JSON (#bw-data). The ring turns so the chosen cookie sits

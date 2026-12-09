@@ -132,12 +132,7 @@ function e($value) {
     <section class="auth-hero-copy" aria-label="Join Byte Me Cookies">
         <span class="auth-hero-eyebrow">UNIMAS Campus Bakery</span>
         <h2>Warm, gooey cookies baked fresh for your study nights.</h2>
-        <p>Create your free member account in seconds to save your Kolej or Faculty location, pre-order every baking session, and download instant PDF receipts.</p>
-        <div class="auth-hero-pills">
-            <span class="auth-hero-pill">6 Signature Flavours</span>
-            <span class="auth-hero-pill">DuitNow QR &amp; Cash at Stall</span>
-            <span class="auth-hero-pill">UNIMAS Student-Run</span>
-        </div>
+        <p>Create your free member account in seconds to save your Kolej or Faculty location, pre-order every baking session, and view your order history.</p>
     </section>
 
 <div class="auth-wrapper">
@@ -166,25 +161,26 @@ function e($value) {
 
     <main class="auth-content">
 
-        <!-- INFORMATION MESSAGE -->
+                <?php $fromCheckout = in_array($_GET['next'] ?? '', ['checkout.php', 'cart.php'], true); ?>
+
+        <!-- INFORMATION MESSAGE (only when redirected from Cart / Checkout) -->
+        <?php if ($fromCheckout): ?>
         <div class="auth-alert info">
-
             <span>ⓘ</span>
-
             <span>
-                Please log in or register to add cookies to your cart.
+                Please log in or register to continue to checkout.
             </span>
-
         </div>
+        <?php endif; ?>
 
         <!-- LOGIN / REGISTER TABS -->
         <div class="auth-tabs">
 
-            <a href="login.php" class="auth-tab">
+            <a href="login.php<?= $fromCheckout ? '?next=' . urlencode($_GET['next']) : '' ?>" class="auth-tab">
                 Log in
             </a>
 
-            <a href="register.php" class="auth-tab active">
+            <a href="register.php<?= $fromCheckout ? '?next=' . urlencode($_GET['next']) : '' ?>" class="auth-tab active">
                 Register
             </a>
 
