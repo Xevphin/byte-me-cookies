@@ -9,6 +9,10 @@ $page_title = "Dashboard";
 $page_subtitle = date('l, j M Y') . ' · ' . date('F') . ' sales so far';
 // Handle Admin "Update Date" for Next Baking Session
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_session') {
+    if (!csrf_valid($_POST['csrf_token'] ?? null)) {
+        header('Location: dashboard.php?session_error=1');
+        exit;
+    }
     $newDt = trim($_POST['session_datetime'] ?? '');
     if ($newDt !== '' && strtotime($newDt) !== false) {
         file_put_contents(
@@ -205,11 +209,14 @@ include __DIR__ . '/../includes/admin_head.php';
         </div>
         <form method="POST" action="dashboard.php" style="width:100%; display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
             <input type="hidden" name="action" value="update_session">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="datetime-local" name="session_datetime" value="<?= htmlspecialchars($next_session_input) ?>" class="session-date-pill" required>
             <p class="session-card-note">Shown to customers as the expected pick-up / delivery date.</p>
             <button type="submit" class="btn-sage" style="border:none; cursor:pointer;">Update Date</button>
             <?php if (!empty($_GET['session_updated'])): ?>
                 <span style="font-size:0.78rem; color:#2F5D3A; font-weight:700;">&#10003; Baking session updated!</span>
+            <?php elseif (!empty($_GET['session_error'])): ?>
+                <span style="font-size:0.78rem; color:#9E2A2B; font-weight:700;">Session expired. Please refresh and try again.</span>
             <?php endif; ?>
         </form>
     </div>

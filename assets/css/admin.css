@@ -589,9 +589,17 @@ body.admin-body {
 }
 
 .progress-axis .breakeven-label {
-  position: static;
-  transform: none;
+  position: absolute;
+  top: 0;
+  margin-left: 1.5px;
+  transform: translateX(-50%);
   white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .progress-axis .breakeven-label {
+    transform: translateX(-75%);
+  }
 }
 
 /* Sales by Flavour cookie thumbnails + coral bars */
