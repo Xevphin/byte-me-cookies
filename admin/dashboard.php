@@ -132,8 +132,17 @@ foreach ($flavour_sales as $f) {
 include __DIR__ . '/../includes/admin_head.php';
 ?>
 
+<!-- Mobile Tab Bar (visible < 900px) -->
+<div class="dash-quick-nav" role="tablist" aria-label="Dashboard sections">
+    <button type="button" role="tab" class="dash-quick-pill is-active" data-dash-tab="kpis" aria-selected="true">Overview</button>
+    <button type="button" role="tab" class="dash-quick-pill" data-dash-tab="target" aria-selected="false">Target</button>
+    <button type="button" role="tab" class="dash-quick-pill" data-dash-tab="session" aria-selected="false">Session</button>
+    <button type="button" role="tab" class="dash-quick-pill" data-dash-tab="orders" aria-selected="false">Orders</button>
+    <button type="button" role="tab" class="dash-quick-pill" data-dash-tab="flavours" aria-selected="false">Flavours</button>
+</div>
+
 <!-- 4 KPI Cards (FR-23, UI-13) -->
-<section class="kpi-grid">
+<section class="kpi-grid is-mobile-active" id="dash-kpis" data-dash-panel="kpis">
     <div class="kpi-card pink">
         <span class="kpi-icon-circle" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -181,7 +190,7 @@ include __DIR__ . '/../includes/admin_head.php';
 
 <!-- Middle 2:1 Row: Monthly Target + Next Baking Session -->
 <section class="dashboard-mid-split">
-    <div class="admin-card">
+    <div class="admin-card" id="dash-target" data-dash-panel="target">
         <div class="admin-card-header">
             <h2 class="admin-card-title">Monthly target — <?= date('F Y') ?></h2>
             <strong style="color: var(--brown); font-size: 0.9rem;"><?= $cookies_sold_month ?> / <?= $target_cookies ?> cookies · <?= $progress_percent ?>%</strong>
@@ -200,7 +209,7 @@ include __DIR__ . '/../includes/admin_head.php';
         </p>
     </div>
 
-    <div class="session-card">
+    <div class="session-card" id="dash-session" data-dash-panel="session">
         <div class="session-card-head">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
@@ -224,7 +233,7 @@ include __DIR__ . '/../includes/admin_head.php';
 
 <!-- Bottom Split: Recent Orders + Sales by Flavour -->
 <section class="dashboard-split">
-    <div class="admin-card">
+    <div class="admin-card" id="dash-orders" data-dash-panel="orders">
         <div class="admin-card-header">
             <h2 class="admin-card-title">Recent Orders</h2>
             <a href="/byte-me-cookies/admin/orders.php" style="color: var(--teal); font-weight: 700; font-size: 0.86rem; text-decoration: none;">View all →</a>
@@ -273,7 +282,7 @@ include __DIR__ . '/../includes/admin_head.php';
         </div>
     </div>
 
-    <div class="admin-card">
+    <div class="admin-card" id="dash-flavours" data-dash-panel="flavours">
         <div class="admin-card-header">
             <h2 class="admin-card-title">Sales by Flavour</h2>
         </div>
