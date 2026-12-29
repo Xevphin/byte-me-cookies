@@ -1774,4 +1774,22 @@ html {
   body.admin-mobile-enabled #dash-session.is-mobile-active {
     display: flex !important;
   }
+
+  /* Mobile Manage Orders filter pills & reject modal polish */
+  body.admin-mobile-enabled .orders-filter-bar {
+    gap: 8px;
+  }
+  body.admin-mobile-enabled .orders-filter-pills {
+    gap: 6px;
+    width: 100%;
+  }
+  body.admin-mobile-enabled .filter-pill {
+    font-size: 0.78rem;
+    padding: 7px 28px 7px 12px;
+  }
+  body.admin-mobile-enabled .warn-modal-card {
+    flex-direction: column;
+    padding: 20px;
+    gap: 12px;
+  }
 }

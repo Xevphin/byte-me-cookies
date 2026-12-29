@@ -400,7 +400,7 @@ include __DIR__ . '/../includes/admin_head.php';
 
 <?php if ($selected): ?>
 <!-- Selected Order Detail & DuitNow Verification Panel (FR-31, FR-32, Figure 4.4) -->
-<section class="admin-card" style="border: 2px solid var(--brown);">
+<section id="order-detail-panel" class="admin-card" style="border: 2px solid var(--brown);">
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; align-items: center;">
         <!-- Left: Order & Customer Details -->
         <div>
@@ -573,8 +573,24 @@ function selectOrder(order, rowEl) {
         document.querySelectorAll('tr[data-order-row]').forEach(tr => tr.style.background = '');
         rowEl.style.background = '#faf4ea';
     }
-    
-        // Show DuitNow header/ref only for DuitNow QR; Cash at Stall shows clean View Receipt card
+
+    // Update left-side order & customer details
+    document.getElementById('detail-order-no').textContent = order.order_no;
+    document.getElementById('detail-member').textContent = order.full_name + ' (' + order.member + ') · ' + order.phone;
+    const itemsEl = document.getElementById('detail-items');
+    itemsEl.textContent = '';
+    const strongItems = document.createElement('strong');
+    strongItems.textContent = order.items;
+    itemsEl.appendChild(strongItems);
+    document.getElementById('detail-delivery').textContent = order.delivery_method + ' — ' + order.delivery_location;
+    const totalEl = document.getElementById('detail-total');
+    totalEl.textContent = 'RM' + Number(order.subtotal).toFixed(2) + ' + RM' + Number(order.delivery_fee).toFixed(2) + ' delivery = ';
+    const strongTotal = document.createElement('strong');
+    strongTotal.textContent = 'RM' + Number(order.total).toFixed(2);
+    totalEl.appendChild(strongTotal);
+    document.getElementById('detail-expected').textContent = order.expected;
+
+    // Show DuitNow header/ref only for DuitNow QR; Cash at Stall shows clean View Receipt card
     const isDuitNow = order.payment_method === 'DuitNow QR';
     document.getElementById('detail-proof-title').style.display = isDuitNow ? '' : 'none';
     document.getElementById('detail-ref').style.display = isDuitNow ? '' : 'none';
@@ -607,6 +623,11 @@ function selectOrder(order, rowEl) {
         const nextStage = nextStageMap[order.order_status] || 'Confirmed';
         document.getElementById('input-next-stage').value = nextStage;
         document.getElementById('btn-next-stage').textContent = 'Next: ' + nextStage;
+    }
+
+    if (window.innerWidth < 900) {
+        const panel = document.getElementById('order-detail-panel');
+        if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 }
 

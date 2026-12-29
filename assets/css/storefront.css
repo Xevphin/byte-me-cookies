@@ -333,6 +333,7 @@ body.store {
 .bw-out[hidden] { display: none; }
 
 .bw-tabs { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 clamp(22px,4vw,56px) clamp(22px,3vw,36px); scrollbar-width: none; }
+@media (min-width: 900px) { .bw-tabs { flex-wrap: wrap; overflow-x: visible; justify-content: center; } }
 .bw-tab { flex: 0 0 auto; scroll-snap-align: start; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 16px 6px 6px;
   border-radius: 999px; border: 2px solid transparent; background: var(--soft); color: var(--ink); font: 800 .88rem var(--font-body); cursor: pointer; transition: border-color .3s, background-color .3s; }
 .bw-tab img { width: 44px; height: 44px; object-fit: contain; }
